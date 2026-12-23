@@ -2,11 +2,12 @@
   "name": "viva-voice",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Oral-exam tutor: your notes become a spoken viva that grades what you actually say.",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/*.test.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { join, extname, normalize } from 'node:path';
 import { createSession, askQuestion, gradeAnswer, health } from './lib/engine.mjs';
 
-const PORT = Number(process.env.PORT || 3000);
+// Passenger (serv00) passes a socket path in PORT; keep it a string.
+const PORT = process.env.PORT || 3000;
 const PUBLIC = fileURLToPath(new URL('./public', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const MAX_BODY = 12 * 1024 * 1024;
