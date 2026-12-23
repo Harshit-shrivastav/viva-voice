@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Viva Voice — the oral exam you can fail</title>
+<style>
+  :root { --ink:#0e1116; --paper:#f6f5f1; --line:#d9d6cd; --accent:#1f6f4a; --warn:#9a4b12; --muted:#6b6a63; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-serif, Georgia, "Times New Roman", serif; background:var(--paper); color:var(--ink); }
+  header { padding:28px 24px 12px; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 6px; font-size:28px; letter-spacing:-0.5px; }
+  header p { margin:0; color:var(--muted); font-size:15px; }
+  main { display:grid; grid-template-columns: 1fr 1fr; gap:24px; padding:24px; max-width:1100px; margin:0 auto; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  section { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
+  h2 { margin:0 0 10px; font-size:15px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; }
+  textarea { width:100%; min-height:220px; border:1px solid var(--line); border-radius:10px; padding:12px; font: inherit; font-size:15px; resize:vertical; }
+  button { font: inherit; cursor:pointer; border-radius:10px; border:1px solid var(--ink); background:var(--ink); color:#fff; padding:10px 16px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.ghost { background:#fff; color:var(--ink); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  .banner { display:none; margin-top:12px; padding:10px 12px; border-radius:10px; background:#fdf3e6; color:var(--warn); font-size:14px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .banner.show { display:block; }
+  .q { font-size:19px; line-height:1.45; min-height:56px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .score { font-size:34px; font-weight:600; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .pill.correct { background:#e4f3ea; color:var(--accent); }
+  .pill.partial { background:#fdf3e6; color:var(--warn); }
+  .pill.wrong { background:#fbe9e7; color:#a02a1a; }
+  .hidden { display:none; }
+  footer { padding:0 24px 40px; max-width:1100px; margin:0 auto; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Viva Voice</h1>
+  <p>Your own notes become a spoken viva. Answer out loud; it marks what you actually understood.</p>
+</header>
+<main>
+  <section>
+    <h2>1 · Your material</h2>
+    <textarea id="notes" placeholder="Paste a chapter, lecture notes or a summary. Two or three paragraphs is enough."></textarea>
+    <div class="row">
+      <button id="start">Start the viva</button>
+      <span id="sessionInfo" class="muted"></span>
+    </div>
+    <div id="banner" class="banner"></div>
+  </section>
+
+  <section>
+    <h2>2 · The viva</h2>
+    <div id="question" class="q muted">Start a session to get your first question.</div>
+    <div class="row">
+      <button id="ask" class="ghost" disabled>Next question</button>
+      <button id="record" disabled>Record answer</button>
+      <button id="submit" disabled>Submit answer</button>
+    </div>
+    <p id="status" class="muted"></p>
+    <div id="result" class="hidden">
+      <div class="row"><span id="verdict" class="pill"></span><span id="score" class="score"></span></div>
+      <p id="transcript" class="muted"></p>
+      <p id="feedback"></p>
+      <p id="followUp" class="muted"></p>
+    </div>
+  </section>
+</main>
+<footer>Built with Sarvam AI: Saaras transcribes your answer, Sarvam 105B marks it against your own passage, Bulbul speaks the question and the feedback.</footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

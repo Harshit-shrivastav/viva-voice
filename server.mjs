@@ -1,0 +1,73 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join, extname, normalize } from 'node:path';
+import { createSession, askQuestion, gradeAnswer, health } from './lib/engine.mjs';
+
+const PORT = Number(process.env.PORT || 3000);
+const PUBLIC = fileURLToPath(new URL('./public', import.meta.url));
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const MAX_BODY = 12 * 1024 * 1024;
+
+function send(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(body);
+}
+
+async function readBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw new Error('payload too large');
+    chunks.push(chunk);
+  }
+  if (!chunks.length) return {};
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+async function serveStatic(res, pathname) {
+  const rel = normalize(pathname === '/' ? '/index.html' : pathname).replace(/^(\.\.[/\\])+/, '');
+  const file = join(PUBLIC, rel);
+  if (!file.startsWith(PUBLIC)) { res.writeHead(403).end('forbidden'); return; }
+  try {
+    const data = await readFile(file);
+    res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/plain' }).end('not found');
+  }
+}
+
+export const app = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  try {
+    if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, await health());
+    if (req.method === 'POST') {
+      const body = await readBody(req);
+      if (url.pathname === '/api/session') {
+        const text = String(body.text || '').slice(0, 200000);
+        const session = createSession(text);
+        if (!session.passages.length) return send(res, 400, { error: 'no_passages', message: 'Paste at least a paragraph of notes.' });
+        return send(res, 200, { sessionId: session.id, passages: session.passages.length });
+      }
+      if (url.pathname === '/api/question') {
+        const out = await askQuestion(body.sessionId, { language: body.language });
+        return send(res, 200, out);
+      }
+      if (url.pathname === '/api/answer') {
+        const out = await gradeAnswer(body.sessionId, body);
+        return send(res, 200, out);
+      }
+      return send(res, 404, { error: 'not_found' });
+    }
+    return serveStatic(res, url.pathname);
+  } catch (e) {
+    return send(res, 500, { error: 'server_error', message: String(e?.message || e) });
+  }
+});
+
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => console.log(`viva-voice listening on http://localhost:${PORT}`));
+}
