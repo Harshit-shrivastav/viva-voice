@@ -2,7 +2,11 @@
 
 Your own notes become a spoken viva. It asks a question out loud, listens to your answer, marks it against the exact passage you studied, and speaks back what you missed.
 
-Built for the Sarvam Year-End Hackathon (Dec 2026), Learn a New Skill track.
+**Live:** https://viva.iamharshit.serv00.net
+
+Built solo for the Sarvam Year-End Hackathon (Dec 2026), Learn a New Skill track.
+
+![Viva Voice](docs/screenshot.png)
 
 ## Why
 
@@ -10,12 +14,15 @@ Chat tutors grade typing. Understanding shows up when you have to explain out lo
 
 ## How it uses Sarvam
 
-| Step | Model | What it does |
-| --- | --- | --- |
-| Question | `sarvam-105b` (`/v2/chat/completions`) | Reads one passage from your notes and writes a question that needs understanding, not recall |
-| Answer | `saaras:v4` (`/speech-to-text`) | Transcribes your spoken answer |
-| Marking | `sarvam-105b` | Scores the transcript against the passage only, lists what you got and missed, writes spoken feedback and a follow-up |
-| Voice | `bulbul:v3` (`/text-to-speech`) | Speaks the question, the feedback and the follow-up |
+| Step | Model | Endpoint | What it does |
+| --- | --- | --- | --- |
+| Question | `sarvam-105b` | `/v2/chat/completions` | Reads one passage from your notes and writes a question that needs understanding, not recall |
+| Question voice | `bulbul:v3` | `/text-to-speech` | Speaks the question |
+| Answer | `saaras:v4` | `/speech-to-text` | Transcribes your spoken answer |
+| Marking | `sarvam-105b` | `/v2/chat/completions` | Scores the transcript against that passage only, lists what you got and missed, writes spoken feedback and a follow-up |
+| Feedback voice | `bulbul:v3` | `/text-to-speech` | Speaks the marking back |
+
+Three products in one loop: chat, speech to text, text to speech.
 
 ## Run it
 
@@ -28,7 +35,7 @@ Set `SARVAM_API_KEY` in `.env` (see `.env.example`). Node 20+; no dependencies.
 
 ## Degrading without credits
 
-Sarvam's free plan starts at zero credits, so every call is wrapped: a 402 or a missing key never breaks the page. The question card stays usable, the UI shows a banner explaining why audio and marking are paused, and typed answers still work. The moment credits are added, the same code path runs with nothing to change.
+Sarvam's free plan starts at zero credits, so every call is wrapped: a 402 or a missing key never breaks the page. The question card stays usable, the UI shows a banner explaining why audio and marking are paused, and a typed answer still goes through the same path. The moment credits are added, nothing in the code changes.
 
 ## Layout
 
@@ -38,10 +45,12 @@ lib/sarvam.mjs      Sarvam client: chat, speak, transcribe; throws typed errors
 lib/engine.mjs      passages, question prompt, marking prompt, degradation
 public/             the page
 test/               node --test
+docs/               screenshots
 ```
 
 ## Status
 
 - Engine tested: 7/7 (`npm test`).
-- Live Sarvam calls: auth accepted, blocked on zero credits (402). No paid call has been made.
-- Not yet deployed, no repo pushed.
+- Live on a FreeBSD shared host under Passenger, HTTPS, key in a `0600` `.env`.
+- Live Sarvam calls: the key is accepted, the account is on zero credits, so speech and marking return 402 until credits are added. No paid call has been made.
+- Works on a phone: single column, no horizontal scroll.
