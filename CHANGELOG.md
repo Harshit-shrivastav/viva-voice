@@ -2,6 +2,18 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, afternoon (cycle 2, part 2)
+
+- **A viva survives the credits running out.** Before this, a failed marking call lost the student's answer: it was never recorded and the session had no memory of it. Now a failed mark still records the answer as unmarked, the page keeps the answer in the box, says "Sarvam credits ran out, so this step is paused. Everything you have answered so far is kept.", and offers both Submit answer (to retry the same answer, which replaces the unmarked record rather than duplicating it) and Next question. If the question writer fails instead, the page says the next question could not be written and offers "See what I have so far", so the viva never dead-ends.
+- **A report card is still produced when nothing could be marked.** It says plainly that the answers were saved and marking did not finish, instead of inventing a score. Scores average only the answers that were actually marked, and the shared card marks each unmarked question "not marked".
+- Proven end to end against a stub Sarvam that returns the real 402 credit error: the plain line appeared, the answer stayed in the box, progress moved on, and the report came back as 0 marked, 1 unmarked with the plain summary. The live site was checked after deploy and still marks normally (a real answer scored 60 partial).
+
+## 2026-12-25, afternoon (cycle 2)
+
+- **A PDF chapter, not just a pasted paragraph.** The start screen takes a PDF (or a text file), reads it in the browser with pdf.js (self-hosted, no CDN at judging time), and drops the text into the notes box with "Read 2 pages · 2,399 characters" so the student can see what was picked up. Up to 60 pages, capped at 90,000 characters. Scanned image PDFs are refused with a plain line instead of failing silently.
+- Verified live with a two page Biology chapter: the file was read as 2 pages and 2,399 characters, and the first question came from that PDF ("What happens to the ATP yield per glucose when a cell performs anaerobic respiration...") with evidence quoting the chapter word for word.
+- `server.mjs` now serves `.mjs` as JavaScript, which the pdf.js module and worker need.
+
 ## 2026-12-25, night
 
 - **Report cards are kept and can be shared.** A finished viva is saved on the server, and the report card gets a link (`/r/<session>`) that opens a read-only page for a teacher or a parent. No login, no editing, works on a phone. Verified live: a one-answer session produced `https://viva.iamharshit.serv00.net/r/03ca9ce1-fa23-45b9-9354-8a53917128da`, which shows the score, the summary, the weakest ideas, what to revise first, a per-idea table and the evidence for every question.

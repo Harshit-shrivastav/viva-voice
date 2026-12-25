@@ -9,7 +9,7 @@ import * as store from './lib/store.mjs';
 // Passenger (serv00) passes a socket path in PORT; keep it a string.
 const PORT = process.env.PORT || 3000;
 const PUBLIC = fileURLToPath(new URL('./public', import.meta.url));
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.map': 'application/json', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const MAX_BODY = 12 * 1024 * 1024;
 
 function send(res, status, payload) {

@@ -87,6 +87,54 @@ function noteDegraded(d) {
   banner(why, 'banner2');
 }
 
+// ---------------------------------------------------------------- files
+
+const MAX_NOTES = 90000;
+
+async function readPdf(file) {
+  const pdfjs = await import('/vendor/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.mjs';
+  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = Math.min(doc.numPages, 60);
+  let out = '';
+  for (let p = 1; p <= pages; p++) {
+    const page = await doc.getPage(p);
+    const content = await page.getTextContent();
+    const line = content.items.map((i) => (i.str != null ? i.str : (i.text || ''))).join(' ').replace(/\s+/g, ' ').trim();
+    if (line) out += line + '\n\n';
+    if (out.length > MAX_NOTES) break;
+  }
+  return { text: out.slice(0, MAX_NOTES), pages: doc.numPages };
+}
+
+async function handleFile(file) {
+  const info = $('fileInfo');
+  if (!file) return;
+  info.textContent = 'Reading ' + file.name + '…';
+  try {
+    let text = '';
+    let note = '';
+    if (/pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      const res = await readPdf(file);
+      text = res.text;
+      note = 'Read ' + res.pages + ' pages';
+    } else {
+      text = (await file.text()).slice(0, MAX_NOTES);
+      note = 'Read the file';
+    }
+    if (text.trim().length < 80) {
+      info.textContent = '';
+      banner('That file had almost no text in it. A scanned PDF needs to be a text PDF, or paste the notes instead.', 'banner');
+      return;
+    }
+    $('notes').value = text;
+    info.textContent = note + ' · ' + text.length.toLocaleString() + ' characters';
+  } catch (e) {
+    info.textContent = '';
+    banner('Could not read that file: ' + (e.message || e) + '. You can paste the notes instead.', 'banner');
+  }
+}
+
 // ---------------------------------------------------------------- start
 
 async function startViva(text) {
@@ -123,6 +171,9 @@ document.querySelectorAll('.chip').forEach((chip) => {
   };
 });
 
+const pdfInput = $('pdf');
+if (pdfInput) pdfInput.onchange = () => handleFile(pdfInput.files && pdfInput.files[0]);
+
 $('start').onclick = () => startViva();
 $('sample').onclick = () => { $('notes').value = SAMPLE; startViva(SAMPLE); };
 
@@ -157,6 +208,10 @@ async function loadQuestion(force = false) {
       noteDegraded(data.degraded);
       setStatus('Could not write a question just now. Try again in a moment.');
       $('record').disabled = true;
+      if (state.answered > 0) {
+        $('next').classList.remove('hidden');
+        $('next').textContent = 'See what I have so far';
+      }
       return;
     }
     state.question = data.question;
@@ -168,7 +223,11 @@ async function loadQuestion(force = false) {
     $('submit').disabled = false;
     if (!playAudio(data.audio)) speakLocal(data.question);
   } catch (e) {
-    setStatus('That did not go through: ' + e.message);
+    setStatus('The next question could not be written just now. Your answered questions are safe.');
+    if (state.answered > 0) {
+      $('next').classList.remove('hidden');
+      $('next').textContent = 'See what I have so far';
+    }
   } finally {
     state.busy = false;
   }
@@ -281,7 +340,15 @@ $('submit').onclick = async () => {
     }
     if (data.degraded) {
       noteDegraded(data.degraded);
-      setStatus('Marking paused. Your earlier answers are safe.');
+      if (data.kept) {
+        state.answered = data.answered || state.answered;
+        renderProgress();
+        setStatus('Your answer is saved. Press Submit answer to try marking it again, or move on.');
+        $('next').classList.remove('hidden');
+        $('next').textContent = state.answered >= state.total ? 'See your report card' : 'Next question';
+      } else {
+        setStatus('Marking paused. Your earlier answers are safe.');
+      }
       $('record').disabled = false;
       $('submit').disabled = false;
       return;

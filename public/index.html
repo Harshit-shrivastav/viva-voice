@@ -64,6 +64,11 @@
       <button class="chip" data-lang="hinglish" aria-pressed="false">Hinglish</button>
     </div>
     <textarea id="notes" spellcheck="false" placeholder="Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine."></textarea>
+    <div class="row" style="margin-top:10px">
+      <label class="chip" for="pdf" style="cursor:pointer">Upload a PDF or text file</label>
+      <input id="pdf" type="file" accept="application/pdf,text/plain,.pdf,.txt,.md" style="display:none" />
+      <span id="fileInfo" class="muted"></span>
+    </div>
     <div class="row">
       <button id="start">Start the viva</button>
       <button id="sample" class="ghost">Try a sample</button>
