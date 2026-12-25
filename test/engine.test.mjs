@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { passagesFrom, createSession, askQuestion, gradeAnswer, safeJson, getSession, resetSessions } from '../lib/engine.mjs';
+import { passagesFrom, createSession, askQuestion, gradeAnswer, safeJson, parseGrade, getSession, resetSessions } from '../lib/engine.mjs';
 
 const NOTES = `Photosynthesis happens in two stages. The light reactions take place in the thylakoid membranes, where chlorophyll absorbs photons and splits water, releasing oxygen and producing ATP and NADPH.
 
@@ -61,4 +61,27 @@ test('empty answer is rejected before any API call', async () => {
   const s = createSession(NOTES);
   const out = await gradeAnswer(s.id, { transcript: '', passageIndex: 0, question: 'x' });
   assert.equal(out.error, 'empty_answer');
+});
+
+test('parseGrade reads the labelled lines', () => {
+  const raw = '\nSCORE: 85\nVERDICT: partial\nGOT: absorbs red and blue light; reflects green light\nMISSED: the Calvin cycle\nFEEDBACK: You explained the colour but not what the light energy builds.\nFOLLOWUP: What does the Calvin cycle use?\n';
+  const g = parseGrade(raw);
+  assert.equal(g.score, 85);
+  assert.equal(g.verdict, 'partial');
+  assert.deepEqual(g.got, ['absorbs red and blue light', 'reflects green light']);
+  assert.deepEqual(g.missed, ['the Calvin cycle']);
+  assert.match(g.feedback, /explained the colour/);
+  assert.match(g.followUp, /Calvin/);
+});
+
+test('parseGrade handles NONE and a plain verdict', () => {
+  const g = parseGrade('SCORE: 100\nVERDICT: correct\nGOT: everything\nMISSED: NONE\nFEEDBACK: Good.\nFOLLOWUP: Next?');
+  assert.equal(g.score, 100);
+  assert.equal(g.verdict, 'correct');
+  assert.deepEqual(g.missed, []);
+});
+
+test('parseGrade returns null when there are no labelled lines', () => {
+  assert.equal(parseGrade('{"score": 10}'), null);
+  assert.equal(parseGrade(''), null);
 });
