@@ -30,6 +30,18 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
+// Everything a returning student should see: past sessions, the trend, and the ideas they keep missing.
+function historyPayload(studentId) {
+  const sessions = store.historyFor(studentId);
+  const trend = sessions.filter((s) => s.score != null).map((s) => ({ id: s.id, score: s.score, createdAt: s.createdAt, subject: s.subject }));
+  return {
+    sessions: sessions.slice(-10).reverse(),
+    trend,
+    stats: store.weakTopicStats(studentId),
+    weakTopics: store.weakTopicsFor(studentId)
+  };
+}
+
 async function serveStatic(res, pathname) {
   const rel = normalize(pathname === '/' ? '/index.html' : pathname).replace(/^(\.\.[/\\])+/, '');
   const file = join(PUBLIC, rel);
@@ -55,7 +67,10 @@ export const app = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/v2/history') {
-      return send(res, 200, { sessions: store.historyFor(url.searchParams.get('studentId') || ''), weakTopics: store.weakTopicsFor(url.searchParams.get('studentId') || '') });
+      return send(res, 200, historyPayload(url.searchParams.get('studentId') || ''));
+    }
+    if (req.method === 'GET' && url.pathname === '/api/v2/last-material') {
+      return send(res, 200, store.lastMaterial(url.searchParams.get('studentId') || '') || {});
     }
     if (req.method === 'POST') {
       const body = await readBody(req);
@@ -102,6 +117,7 @@ export const app = http.createServer(async (req, res) => {
             studentId: meta.studentId || body.studentId,
             subject: meta.subject,
             language: meta.language,
+            material: meta.material,
             report,
             turns: report.turns
           });
@@ -113,7 +129,7 @@ export const app = http.createServer(async (req, res) => {
       }
       if (url.pathname === '/api/v2/history') {
         const studentId = body.studentId || '';
-        return send(res, 200, { sessions: store.historyFor(studentId), weakTopics: store.weakTopicsFor(studentId) });
+        return send(res, 200, historyPayload(studentId));
       }
       return send(res, 404, { error: 'not_found' });
     }

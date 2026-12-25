@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, night (cycle 3)
+
+- **The memory is visible: a progress panel above the notes box.** A returning student sees their last vivas with date, subject and score (each linking to its shared card), a small bar trend across them ("2 marked vivas · latest 0, first 90 (down 90)"), and every idea they keep missing with how many times. One button, "Continue where I left off", reloads their last material and starts a new viva seeded with those weak ideas, so the second sitting begins where the first one hurt.
+- There is now an optional Subject field on the start screen, so past vivas and shared cards are labelled with something a student recognises.
+- `/api/v2/history` returns sessions, trend and per-idea counts; `/api/v2/last-material` returns the most recent material (capped at 20,000 characters, stored with the report).
+- Proven live with two real sessions on the same device: 90/100 then 0/100, the panel showing both, the trend line, four weak ideas with counts, and the continue button producing a fresh question from the stored material.
+
 ## 2026-12-25, afternoon (cycle 2, part 2)
 
 - **A viva survives the credits running out.** Before this, a failed marking call lost the student's answer: it was never recorded and the session had no memory of it. Now a failed mark still records the answer as unmarked, the page keeps the answer in the box, says "Sarvam credits ran out, so this step is paused. Everything you have answered so far is kept.", and offers both Submit answer (to retry the same answer, which replaces the unmarked record rather than duplicating it) and Next question. If the question writer fails instead, the page says the next question could not be written and offers "See what I have so far", so the viva never dead-ends.

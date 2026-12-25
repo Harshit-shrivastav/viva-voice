@@ -36,6 +36,12 @@
   .list li { margin:6px 0; line-height:1.4; }
   .quote { color:var(--muted); font-style:italic; }
   .hidden { display:none; }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:74px; margin-top:10px; }
+  .bars .barwrap { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; background:#efede6; border-radius:4px 4px 0 0; }
+  .bars .fill { width:100%; background:#1f6f4a; border-radius:4px 4px 0 0; min-height:3px; }
+  .bars .v { font-size:11px; color:var(--muted); margin-top:4px; font-family:ui-sans-serif,system-ui,sans-serif; }
+  .tag { display:inline-block; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:13px; margin:0 6px 6px 0; }
+  .tag b { font-weight:600; }
   .langs { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap; font-family: ui-sans-serif, system-ui, sans-serif; }
   .chip { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:14px; }
   .chip[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
@@ -55,6 +61,17 @@
 </header>
 
 <main>
+  <section id="progressPanel" class="card hidden">
+    <h2 style="margin-top:0">Your progress</h2>
+    <div id="trendLine" class="muted"></div>
+    <div id="trendBars" class="bars"></div>
+    <h2 style="margin-top:16px">Where you keep losing marks</h2>
+    <div id="weakStats" class="muted">Nothing yet.</div>
+    <h2 style="margin-top:16px">Past vivas</h2>
+    <ul id="pastSessions" class="list"></ul>
+    <div class="row"><button id="continueLast" class="ghost">Continue where I left off</button></div>
+  </section>
+
   <section id="view-start" class="card">
     <h2>Your material</h2>
     <div class="langs" role="group" aria-label="Viva language">
@@ -64,6 +81,7 @@
       <button class="chip" data-lang="hinglish" aria-pressed="false">Hinglish</button>
     </div>
     <textarea id="notes" spellcheck="false" placeholder="Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine."></textarea>
+    <input id="subject" class="type" placeholder="Subject (optional), for example Biology ch.6" />
     <div class="row" style="margin-top:10px">
       <label class="chip" for="pdf" style="cursor:pointer">Upload a PDF or text file</label>
       <input id="pdf" type="file" accept="application/pdf,text/plain,.pdf,.txt,.md" style="display:none" />

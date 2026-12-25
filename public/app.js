@@ -87,6 +87,77 @@ function noteDegraded(d) {
   banner(why, 'banner2');
 }
 
+// ---------------------------------------------------------------- progress
+
+const fmtDate = (iso) => {
+  try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); } catch { return ''; }
+};
+
+function renderProgressPanel(h) {
+  const panel = $('progressPanel');
+  const sessions = (h && h.sessions) || [];
+  if (!sessions.length) { panel.classList.add('hidden'); return; }
+  panel.classList.remove('hidden');
+
+  const trend = ((h && h.trend) || []).slice(-8);
+  const bars = $('trendBars');
+  bars.innerHTML = '';
+  for (const t of trend) {
+    const wrap = document.createElement('div');
+    wrap.className = 'barwrap';
+    const fill = document.createElement('div');
+    fill.className = 'fill';
+    fill.style.height = Math.max(3, Math.round((Number(t.score) || 0) * 0.66)) + 'px';
+    fill.title = fmtDate(t.createdAt) + ': ' + t.score + '/100';
+    const v = document.createElement('div');
+    v.className = 'v';
+    v.textContent = t.score;
+    wrap.appendChild(fill);
+    wrap.appendChild(v);
+    bars.appendChild(wrap);
+  }
+  if (trend.length >= 2) {
+    const first = trend[0].score;
+    const last = trend[trend.length - 1].score;
+    const delta = last - first;
+    $('trendLine').textContent = trend.length + ' marked vivas · latest ' + last + ', first ' + first + (delta > 0 ? ' (up ' + delta + ')' : delta < 0 ? ' (down ' + Math.abs(delta) + ')' : ' (steady)');
+  } else {
+    $('trendLine').textContent = 'One marked viva so far.';
+  }
+
+  const stats = (h && h.stats) || [];
+  const wrap = $('weakStats');
+  wrap.innerHTML = '';
+  if (!stats.length) { wrap.textContent = 'Nothing yet.'; }
+  for (const s of stats.slice(0, 8)) {
+    const chip = document.createElement('span');
+    chip.className = 'tag';
+    chip.innerHTML = '<b></b> <span class="muted"></span>';
+    chip.children[0].textContent = s.topic;
+    chip.children[1].textContent = 'missed ' + s.count + (s.count === 1 ? ' time' : ' times');
+    wrap.appendChild(chip);
+  }
+
+  const list = $('pastSessions');
+  list.innerHTML = '';
+  for (const r of sessions) {
+    const li = document.createElement('li');
+    const a2 = document.createElement('a');
+    a2.href = '/r/' + encodeURIComponent(r.id);
+    a2.textContent = fmtDate(r.createdAt) + ' · ' + (r.subject || 'Untitled') + ' · ' + r.score + '/100';
+    li.appendChild(a2);
+    list.appendChild(li);
+  }
+}
+
+async function loadHistory() {
+  try {
+    const h = await post('/api/v2/history', { studentId });
+    state.history = h;
+    renderProgressPanel(h);
+  } catch { /* the start screen still works without it */ }
+}
+
 // ---------------------------------------------------------------- files
 
 const MAX_NOTES = 90000;
@@ -150,7 +221,8 @@ async function startViva(text) {
       weakTopics = h.weakTopics || [];
       if (weakTopics.length) banner('Last time your weakest ideas were: ' + weakTopics.join(', ') + '. This viva will push on them.', 'banner2');
     } catch {}
-    const data = await post('/api/v2/session', { text: notes, questionCount: 6, language: state.language, studentId, weakTopics });
+    const subject = ($('subject').value || '').trim().slice(0, 80);
+    const data = await post('/api/v2/session', { text: notes, questionCount: 6, language: state.language, studentId, weakTopics, subject });
     state.sessionId = data.sessionId;
     state.total = data.total;
     state.answered = 0;
@@ -170,6 +242,27 @@ document.querySelectorAll('.chip').forEach((chip) => {
     document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
   };
 });
+
+$('continueLast').onclick = async () => {
+  const btn = $('continueLast');
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = 'Fetching your last material…';
+  try {
+    const r = await fetch('/api/v2/last-material?studentId=' + encodeURIComponent(studentId)).then((x) => x.json());
+    if (!r || !r.material) { banner('No earlier material found on this device.', 'banner'); btn.disabled = false; btn.textContent = old; return; }
+    $('notes').value = r.material;
+    $('fileInfo').textContent = 'Last material' + (r.subject ? ' · ' + r.subject : '') + ' · ' + fmtDate(r.createdAt);
+    await startViva(r.material);
+  } catch (e) {
+    banner('Could not fetch the last material: ' + e.message, 'banner');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+};
+
+loadHistory();
 
 const pdfInput = $('pdf');
 if (pdfInput) pdfInput.onchange = () => handleFile(pdfInput.files && pdfInput.files[0]);
@@ -430,6 +523,7 @@ async function showReport(force = false) {
     } else {
       box.classList.add('hidden');
     }
+    loadHistory();
     if (r.degraded) banner('The report summary could not be written just now, but the scores below are from your own answers.', 'banner2');
   } catch (e) {
     $('reportScore').textContent = '—';
