@@ -59,7 +59,7 @@ $('start').onclick = async () => {
   try {
     const data = await post('/api/session', { text });
     state.sessionId = data.sessionId;
-    $('sessionInfo').textContent = data.passages + ' passages';
+    $('sessionInfo').textContent = data.passages + (data.passages === 1 ? ' passage' : ' passages');
     $('ask').disabled = false;
     $('record').disabled = false;
     setStatus('Ready. Ask for your first question.');
@@ -100,6 +100,7 @@ $('record').onclick = async () => {
     rec.ondataavailable = (e) => { if (e.data.size) state.chunks.push(e.data); };
     rec.onstop = () => {
       clearTimeout(state.recTimer);
+      clearInterval(state.recTick);
       stream.getTracks().forEach((t) => t.stop());
       state.blob = new Blob(state.chunks, { type: 'audio/webm' });
       $('record').textContent = 'Record answer';
@@ -107,7 +108,13 @@ $('record').onclick = async () => {
     };
     rec.start();
     $('record').textContent = 'Stop recording';
-    setStatus('Recording…');
+    const startedAt = Date.now();
+    const tick = () => {
+      const secs = Math.floor((Date.now() - startedAt) / 1000);
+      setStatus('Recording… ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' (tap again to stop)');
+    };
+    tick();
+    state.recTick = setInterval(tick, 500);
     // Stop on its own well before the upload limit: 45 s at this bitrate is about 90 KB.
     state.recTimer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 45000);
   } catch (e) { setStatus('Microphone blocked: ' + e.message); }
