@@ -2,6 +2,10 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-26, early hours (cycle 5)
+
+- A refused appeal now reads as a refusal: "Appeal heard, and rejected. The mark stays at 40/100." followed by what was missing and the passage sentence, instead of a bare "The mark holds". A judge or a student should never mistake a refusal for the app failing.
+
 ## 2026-12-25, late night (cycle 4, part 2): the examiner remembers
 
 - **The examiner now catches you contradicting yourself.** Before each new question it re-reads the student's last three answers, and if the latest one says the opposite of an earlier one it does not move on: it asks the student to settle it, quoting both. A "You said the opposite earlier" note appears above the question. Wording changes and extra detail are explicitly not treated as contradictions.

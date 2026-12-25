@@ -125,7 +125,7 @@ const CHROME = {
     idea: 'Idea', answers: 'Answers', score: 'Score', nothing: 'Nothing yet.',
     challengeTitle: 'You said the opposite earlier', challengeBody: 'The examiner is asking you to settle it.',
     appeal: 'Argue this mark', appealPh: 'Point at your own words. What did the mark miss?', appealSend: 'Send my argument',
-    appealWait: 'The examiner is re-reading your answer…', appealUp: 'The examiner conceded', appealHold: 'The mark holds', appealFail: 'That did not go through.',
+    appealWait: 'The examiner is re-reading your answer…', appealUp: 'The examiner conceded', appealHold: 'The mark stays', appealHeard: 'Appeal heard, and rejected.', appealFail: 'That did not go through.',
     trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'One marked viva so far.', missedCount: 'missed {n} {s}', times: 'times', time: 'time'
   },
   hi: {
@@ -139,7 +139,7 @@ const CHROME = {
     idea: 'बिंदु', answers: 'जवाब', score: 'नंबर', nothing: 'अभी कुछ नहीं।',
     challengeTitle: 'आपने पहले उल्टा कहा था', challengeBody: 'परीक्षक आपसे इसे साफ़ करने को कह रहा है।',
     appeal: 'इस नंबर पर सवाल उठाएँ', appealPh: 'अपने ही शब्दों की ओर इशारा करें। नंबर में क्या छूटा?', appealSend: 'मेरी बात भेजें',
-    appealWait: 'परीक्षक आपका जवाब फिर पढ़ रहा है…', appealUp: 'परीक्षक ने मान लिया', appealHold: 'नंबर वही रहेगा', appealFail: 'यह नहीं गया।',
+    appealWait: 'परीक्षक आपका जवाब फिर पढ़ रहा है…', appealUp: 'परीक्षक ने मान लिया', appealHold: 'नंबर वही रहेगा', appealHeard: 'अपील सुन ली गई, और खारिज हुई।', appealFail: 'यह नहीं गया।',
     trendMarked: 'परीक्षाओं के नंबर', latest: 'नवीनतम', first: 'पहला', up: 'ऊपर', down: 'नीचे', steady: 'स्थिर', one: 'अभी एक ही परीक्षा के नंबर हैं।', missedCount: '{n} बार छूटा', times: 'बार', time: 'बार'
   },
   hinglish: {
@@ -153,7 +153,7 @@ const CHROME = {
     idea: 'Idea', answers: 'Jawab', score: 'Score', nothing: 'Abhi kuch nahi.',
     challengeTitle: 'Aapne pehle ulta kaha tha', challengeBody: 'Examiner aapse yeh clear karne ko keh raha hai.',
     appeal: 'Is mark par sawaal uthao', appealPh: 'Apne hi shabdon ki taraf ishara karo. Mark mein kya chhoot gaya?', appealSend: 'Meri baat bhejo',
-    appealWait: 'Examiner aapka jawab phir padh raha hai…', appealUp: 'Examiner ne maan liya', appealHold: 'Mark wahi rahega', appealFail: 'Yeh nahi gaya.',
+    appealWait: 'Examiner aapka jawab phir padh raha hai…', appealUp: 'Examiner ne maan liya', appealHold: 'Mark wahi rahega', appealHeard: 'Appeal sun li gayi, aur reject hui.', appealFail: 'Yeh nahi gaya.',
     trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'Abhi ek hi viva ke marks hain.', missedCount: '{n} baar chhoota', times: 'times', time: 'time'
   }
 };
@@ -477,7 +477,7 @@ $('appealSend').onclick = async () => {
         }
       }
     } else {
-      out.textContent = c.appealHold + '. ' + (r.reason || '') + (r.quote ? ' "' + r.quote + '"' : '');
+      out.textContent = c.appealHeard + ' ' + c.appealHold + ' at ' + r.oldScore + '/100. ' + (r.reason || '') + (r.quote ? ' The passage says: "' + r.quote + '"' : '');
     }
     $('appealForm').classList.add('hidden');
     $('appealBtn').classList.add('hidden');
