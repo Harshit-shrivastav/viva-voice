@@ -26,10 +26,20 @@ function playAudio(base64) {
   return true;
 }
 
+// Chunked on purpose: String.fromCharCode(...bytes) overflows the stack past ~100 KB.
+function toBase64(bytes) {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 async function post(path, body) {
   const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || data.error || 'request failed');
+  if (!res.ok) throw new Error(data.message || data.error || ('request failed (HTTP ' + res.status + ')'));
   return data;
 }
 
@@ -84,10 +94,12 @@ $('record').onclick = async () => {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     state.chunks = [];
-    const rec = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+    // 16 kbps mono is plenty for speech, and keeps the upload under the host's 128 KB body limit.
+    const rec = new MediaRecorder(stream, { mimeType: 'audio/webm', audioBitsPerSecond: 16000 });
     state.recorder = rec;
     rec.ondataavailable = (e) => { if (e.data.size) state.chunks.push(e.data); };
     rec.onstop = () => {
+      clearTimeout(state.recTimer);
       stream.getTracks().forEach((t) => t.stop());
       state.blob = new Blob(state.chunks, { type: 'audio/webm' });
       $('record').textContent = 'Record answer';
@@ -96,6 +108,8 @@ $('record').onclick = async () => {
     rec.start();
     $('record').textContent = 'Stop recording';
     setStatus('Recording…');
+    // Stop on its own well before the upload limit: 45 s at this bitrate is about 90 KB.
+    state.recTimer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 45000);
   } catch (e) { setStatus('Microphone blocked: ' + e.message); }
 };
 
@@ -105,8 +119,12 @@ $('submit').onclick = async () => {
   try {
     let audioBase64 = null;
     if (state.blob) {
+      if (state.blob.size > 80000) {
+        setStatus('That answer is too long to send. Keep it under about 40 seconds and try again.');
+        return;
+      }
       const buf = await state.blob.arrayBuffer();
-      audioBase64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      audioBase64 = toBase64(new Uint8Array(buf));
     }
     const typed = document.getElementById('transcriptInput')?.value?.trim();
     const data = await post('/api/answer', {

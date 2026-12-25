@@ -52,5 +52,6 @@ docs/               screenshots
 
 - Engine tested: 7/7 (`npm test`).
 - Live on a FreeBSD shared host under Passenger, HTTPS, key in a `0600` `.env`.
-- Live Sarvam calls: the key is accepted, the account is on zero credits, so speech and marking return 402 until credits are added. No paid call has been made.
+- The full loop is verified on the live site: a real question, a real spoken answer transcribed by Saaras, a marked score with spoken feedback, and a follow-up.
+- Answers are recorded at 16 kbps mono and capped at 45 seconds, because the host rejects request bodies over 128 KB.
 - Works on a phone: single column, no horizontal scroll.
