@@ -37,6 +37,10 @@ Set `SARVAM_API_KEY` in `.env` (see `.env.example`). Node 20+; no dependencies.
 
 Sarvam's free plan starts at zero credits, so every call is wrapped: a 402 or a missing key never breaks the page. The question card stays usable, the UI shows a banner explaining why audio and marking are paused, and a typed answer still goes through the same path. The moment credits are added, nothing in the code changes.
 
+## What changed
+
+`CHANGELOG.md` lists every change that reached the live site, newest first.
+
 ## Layout
 
 ```
@@ -46,6 +50,7 @@ lib/engine.mjs      passages, question prompt, marking prompt, degradation
 public/             the page
 test/               node --test
 docs/               screenshots
+CHANGELOG.md        what changed on the live site
 ```
 
 ## Status

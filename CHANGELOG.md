@@ -1,0 +1,17 @@
+# Changelog
+
+What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
+
+## 2026-12-25
+
+- **Try a sample.** A second button under the notes loads a short chapter on vaccines and herd immunity and starts the viva straight away, so a first-time visitor hears a real question in about eight seconds without pasting anything. Measured: click to spoken question 7.4 s. After it, marking a typed answer returned 90/100 correct with feedback and a follow-up.
+- **Recording timer.** While the microphone is open the page shows "Recording… 0:23 (tap again to stop)" so a long answer has a visible clock and the 45 second cap is not a surprise.
+- **Marking rewrite.** The marker asked sarvam-105b for JSON and got valid JSON with zeroed fields and the real reasoning only in the feedback line, so every answer scored 0. It now asks for six labelled plain-text lines (SCORE, VERDICT, GOT, MISSED, FEEDBACK, FOLLOWUP) and parses those, with JSON as a fallback. Live proof on one passage: near-verbatim 100 correct, differently worded correct 90 correct, wrong answer about mitochondria 0 wrong, and got and missed agree with the feedback in all three.
+- **Upload fix.** Every spoken answer used to fail on submit: the page base64-encoded the whole recording in one `String.fromCharCode` call and blew the stack past about 100 KB. Now chunked. The host also rejects request bodies over 128 KB, so recordings are 16 kbps mono with a 45 second cap, about 18 KB for nine seconds, and an over-long answer gets a plain message instead of a failure.
+- **Language.** Saaras auto-detects instead of being told Hindi, and the spoken voice follows the script of the text, so an English question is read by an English voice and an English answer no longer comes back in Devanagari.
+- **Small fixes.** "1 passage" instead of "1 passages", no spellcheck squiggles under chemical names in the notes box, MIT license, screenshots at desktop and phone size in the README.
+
+## 2026-12-24
+
+- README rewritten around the live link, with screenshots and the real status.
+- Repository scanned end to end for anything unsafe to publish: every commit, every blob, every path ever committed, both branches, no keys, no `.env`, no connection strings, nothing personal beyond the live URL.

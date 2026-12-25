@@ -52,7 +52,11 @@ function noteDegraded(d) {
   banner(why + ' You can still type answers and the question stays on screen.');
 }
 
-$('start').onclick = async () => {
+const SAMPLE = `The immune system learns by meeting a harmless version of a threat. A vaccine carries an antigen, a protein or a weakened germ that the body recognises as foreign. Dendritic cells pick it up and carry it to a lymph node, where they present it to T cells, and B cells that match the antigen start making antibodies. Memory cells stay behind after the infection clears, so the next real exposure is fought before symptoms start.
+
+Herd immunity is the same thing at the scale of a population. If enough people are immune, the germ runs out of people to infect, which protects newborns and people whose immune systems cannot be vaccinated. Measles needs about 95 percent coverage for that, which is why a small drop in vaccination can bring outbreaks back.`;
+
+async function startViva() {
   const text = $('notes').value.trim();
   if (text.length < 80) { setStatus('Paste a little more first — at least a paragraph.'); return; }
   setStatus('Reading your notes…');
@@ -65,6 +69,12 @@ $('start').onclick = async () => {
     setStatus('Ready. Ask for your first question.');
     await nextQuestion();
   } catch (e) { setStatus(e.message); }
+}
+
+$('start').onclick = startViva;
+$('sample').onclick = async () => {
+  $('notes').value = SAMPLE;
+  await startViva();
 };
 
 async function nextQuestion() {
