@@ -1,29 +1,38 @@
 const $ = (id) => document.getElementById(id);
-const state = { sessionId: null, question: null, passageIndex: null, recorder: null, chunks: [], blob: null, degraded: false };
+const state = {
+  sessionId: null,
+  question: null,
+  topic: '',
+  passageIndex: null,
+  recorder: null,
+  chunks: [],
+  blob: null,
+  timer: null,
+  tick: null,
+  answered: 0,
+  total: 6,
+  busy: false
+};
 
-function banner(text) {
-  const el = $('banner');
-  el.textContent = text;
+const SAMPLE = `The immune system learns by meeting a harmless version of a threat. A vaccine carries an antigen, a protein or a weakened germ that the body recognises as foreign. Dendritic cells pick it up and carry it to a lymph node, where they present it to T cells, and B cells that match the antigen start making antibodies. Memory cells stay behind after the infection clears, so the next real exposure is fought before symptoms start.
+
+Herd immunity is the same thing at the scale of a population. If enough people are immune, the germ runs out of people to infect, which protects newborns and people whose immune systems cannot be vaccinated. Measles needs about 95 percent coverage for that, which is why a small drop in vaccination can bring outbreaks back.`;
+
+// ---------------------------------------------------------------- helpers
+
+function banner(text, which = 'banner') {
+  const el = $(which);
+  el.textContent = text || '';
   el.classList.toggle('show', Boolean(text));
 }
 
 function setStatus(text) { $('status').textContent = text || ''; }
 
-function speakLocal(text) {
-  if (!text || !('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'hi-IN';
-  speechSynthesis.speak(u);
-}
-
-function playAudio(base64) {
-  if (!base64) return false;
-  const bytes = atob(base64);
-  const buf = new Uint8Array(bytes.length);
-  for (let i = 0; i < bytes.length; i++) buf[i] = bytes.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-  new Audio(url).play().catch(() => {});
-  return true;
+function show(view) {
+  for (const v of ['view-start', 'view-session', 'view-report']) {
+    $(v).classList.toggle('hidden', v !== view);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // Chunked on purpose: String.fromCharCode(...bytes) overflows the stack past ~100 KB.
@@ -43,74 +52,117 @@ async function post(path, body) {
   return data;
 }
 
+function playAudio(base64) {
+  if (!base64) return false;
+  const bytes = atob(base64);
+  const buf = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 1) buf[i] = bytes.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  new Audio(url).play().catch(() => {});
+  return true;
+}
+
+function speakLocal(text) {
+  if (!text || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
+  speechSynthesis.speak(u);
+}
+
 function noteDegraded(d) {
   if (!d) return;
-  state.degraded = true;
-  const why = d.code === 'insufficient_quota_error' || d.status === 402
-    ? 'Sarvam credits are at zero, so spoken audio and marking are paused.'
-    : d.code === 'missing_api_key' ? 'No Sarvam API key is set on this server.' : 'Sarvam call failed: ' + (d.message || d.code);
-  banner(why + ' You can still type answers and the question stays on screen.');
+  const why = d.status === 402 || d.code === 'insufficient_quota_error'
+    ? 'Sarvam credits ran out, so this step is paused. Everything you have answered so far is kept.'
+    : d.code === 'missing_api_key' ? 'No Sarvam API key is set on this server.'
+      : 'That step did not finish: ' + (d.message || d.code || 'unknown error') + '. Your answered questions are kept, try again.';
+  banner(why, 'banner2');
 }
 
-const SAMPLE = `The immune system learns by meeting a harmless version of a threat. A vaccine carries an antigen, a protein or a weakened germ that the body recognises as foreign. Dendritic cells pick it up and carry it to a lymph node, where they present it to T cells, and B cells that match the antigen start making antibodies. Memory cells stay behind after the infection clears, so the next real exposure is fought before symptoms start.
+// ---------------------------------------------------------------- start
 
-Herd immunity is the same thing at the scale of a population. If enough people are immune, the germ runs out of people to infect, which protects newborns and people whose immune systems cannot be vaccinated. Measles needs about 95 percent coverage for that, which is why a small drop in vaccination can bring outbreaks back.`;
-
-async function startViva() {
-  const text = $('notes').value.trim();
-  if (text.length < 80) { setStatus('Paste a little more first — at least a paragraph.'); return; }
-  setStatus('Reading your notes…');
+async function startViva(text) {
+  if (state.busy) return;
+  const notes = (text || $('notes').value || '').trim();
+  if (notes.length < 80) { banner('Paste a little more first, at least a paragraph.', 'banner'); return; }
+  state.busy = true;
+  banner('', 'banner');
   try {
-    const data = await post('/api/session', { text });
+    const data = await post('/api/v2/session', { text: notes, questionCount: 6 });
     state.sessionId = data.sessionId;
+    state.total = data.total;
+    state.answered = 0;
     $('sessionInfo').textContent = data.passages + (data.passages === 1 ? ' passage' : ' passages');
-    $('ask').disabled = false;
-    $('record').disabled = false;
-    setStatus('Ready. Ask for your first question.');
-    await nextQuestion();
-  } catch (e) { setStatus(e.message); }
+    show('view-session');
+    await loadQuestion(true);
+  } catch (e) {
+    banner(e.message, 'banner');
+  } finally {
+    state.busy = false;
+  }
 }
 
-$('start').onclick = startViva;
-$('sample').onclick = async () => {
-  $('notes').value = SAMPLE;
-  await startViva();
-};
+$('start').onclick = () => startViva();
+$('sample').onclick = () => { $('notes').value = SAMPLE; startViva(SAMPLE); };
 
-async function nextQuestion() {
-  setStatus('Writing a question…');
+// ---------------------------------------------------------------- session
+
+function renderProgress() {
+  const n = Math.min(state.answered + 1, state.total);
+  $('progress').textContent = state.answered >= state.total ? 'Viva complete' : 'Question ' + n + ' of ' + state.total;
+  $('bar').style.width = Math.round((state.answered / state.total) * 100) + '%';
+}
+
+async function loadQuestion(force = false) {
+  if (state.busy && !force) return;
+  state.busy = true;
   $('result').classList.add('hidden');
+  $('next').classList.add('hidden');
+  $('record').classList.remove('hidden');
+  $('submit').classList.remove('hidden');
+  $('transcriptInput').classList.remove('hidden');
+  $('submit').disabled = true;
+  $('record').disabled = false;
+  $('record').textContent = 'Record answer';
+  $('transcriptInput').value = '';
+  state.blob = null;
+  banner('', 'banner2');
+  renderProgress();
+  setStatus('Writing your question…');
   try {
-    const data = await post('/api/question', { sessionId: state.sessionId, language: 'hi-IN' });
-    if (!data.question) { noteDegraded(data.degraded); setStatus('Could not write a question right now.'); return; }
+    const data = await post('/api/v2/next', { sessionId: state.sessionId });
+    if (data.done) { await showReport(true); return; }
+    if (!data.question) {
+      noteDegraded(data.degraded);
+      setStatus('Could not write a question just now. Try again in a moment.');
+      $('record').disabled = true;
+      return;
+    }
     state.question = data.question;
+    state.topic = data.topic || '';
     state.passageIndex = data.passageIndex;
     $('question').textContent = data.question;
-    $('question').classList.remove('muted');
+    $('topicLine').textContent = data.topic ? 'Testing: ' + data.topic + (data.pressing ? ' (going deeper)' : '') : '';
+    setStatus('Answer out loud, or type below.');
     $('submit').disabled = false;
-    noteDegraded(data.degraded);
     if (!playAudio(data.audio)) speakLocal(data.question);
-    setStatus('Answer out loud, then submit.');
-  } catch (e) { setStatus(e.message); }
+  } catch (e) {
+    setStatus('That did not go through: ' + e.message);
+  } finally {
+    state.busy = false;
+  }
 }
 
-$('ask').onclick = nextQuestion;
-
 $('record').onclick = async () => {
-  if (state.recorder && state.recorder.state === 'recording') {
-    state.recorder.stop();
-    return;
-  }
+  if (state.recorder && state.recorder.state === 'recording') { state.recorder.stop(); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     state.chunks = [];
-    // 16 kbps mono is plenty for speech, and keeps the upload under the host's 128 KB body limit.
     const rec = new MediaRecorder(stream, { mimeType: 'audio/webm', audioBitsPerSecond: 16000 });
     state.recorder = rec;
     rec.ondataavailable = (e) => { if (e.data.size) state.chunks.push(e.data); };
     rec.onstop = () => {
-      clearTimeout(state.recTimer);
-      clearInterval(state.recTick);
+      clearTimeout(state.timer);
+      clearInterval(state.tick);
       stream.getTracks().forEach((t) => t.stop());
       state.blob = new Blob(state.chunks, { type: 'audio/webm' });
       $('record').textContent = 'Record answer';
@@ -124,56 +176,176 @@ $('record').onclick = async () => {
       setStatus('Recording… ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' (tap again to stop)');
     };
     tick();
-    state.recTick = setInterval(tick, 500);
-    // Stop on its own well before the upload limit: 45 s at this bitrate is about 90 KB.
-    state.recTimer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 45000);
-  } catch (e) { setStatus('Microphone blocked: ' + e.message); }
+    state.tick = setInterval(tick, 500);
+    state.timer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 45000);
+  } catch (e) {
+    setStatus('Microphone blocked: ' + e.message + '. You can type the answer instead.');
+  }
 };
 
+function renderResult(d) {
+  $('result').classList.remove('hidden');
+  // Once it is marked, the recorder and the typed box are noise: only Next matters.
+  $('record').classList.add('hidden');
+  $('submit').classList.add('hidden');
+  $('transcriptInput').classList.add('hidden');
+  const v = $('verdict');
+  v.textContent = d.verdict || 'partial';
+  v.className = 'pill ' + (d.verdict || 'partial');
+  $('score').textContent = d.score != null ? d.score + '/100' : '';
+  $('transcriptLine').textContent = d.transcript ? 'You said: ' + d.transcript : '';
+
+  const got = $('gotList');
+  got.innerHTML = '';
+  for (const g of (d.got || [])) {
+    const li = document.createElement('li');
+    li.textContent = g.point;
+    if (g.evidence) {
+      const q = document.createElement('span');
+      q.className = 'quote';
+      q.textContent = ' — you said: "' + g.evidence + '"';
+      li.appendChild(q);
+    }
+    got.appendChild(li);
+  }
+  const missed = $('missedList');
+  missed.innerHTML = '';
+  for (const m of (d.missed || [])) {
+    const li = document.createElement('li');
+    li.textContent = 'Missing: ' + m.point;
+    if (m.evidence) {
+      const q = document.createElement('span');
+      q.className = 'quote';
+      q.textContent = ' (' + m.evidence + ')';
+      li.appendChild(q);
+    }
+    missed.appendChild(li);
+  }
+  $('feedback').textContent = d.feedback || '';
+  $('followUp').textContent = d.followUp ? 'Follow-up: ' + d.followUp : '';
+}
+
 $('submit').onclick = async () => {
-  if (!state.sessionId || !state.question) return;
+  if (!state.sessionId || !state.question || state.busy) return;
+  const typed = $('transcriptInput').value.trim();
+  if (!state.blob && !typed) { setStatus('Record an answer or type one first.'); return; }
+  if (state.blob && state.blob.size > 80000) {
+    setStatus('That answer is too long to send. Keep it under about 40 seconds and try again.');
+    return;
+  }
+  state.busy = true;
   setStatus('Marking your answer…');
+  $('submit').disabled = true;
+  $('record').disabled = true;
   try {
     let audioBase64 = null;
     if (state.blob) {
-      if (state.blob.size > 80000) {
-        setStatus('That answer is too long to send. Keep it under about 40 seconds and try again.');
-        return;
-      }
       const buf = await state.blob.arrayBuffer();
       audioBase64 = toBase64(new Uint8Array(buf));
     }
-    const typed = document.getElementById('transcriptInput')?.value?.trim();
-    const data = await post('/api/answer', {
+    const data = await post('/api/v2/answer', {
       sessionId: state.sessionId,
       question: state.question,
+      topic: state.topic,
       passageIndex: state.passageIndex,
       audioBase64,
       mime: 'audio/webm',
-      transcript: typed || undefined,
-      language: 'hi-IN'
+      transcript: typed || undefined
     });
-    if (data.degraded) {
-      noteDegraded(data.degraded);
-      if (data.transcript) { showResult({ ...data, score: 0, verdict: 'partial', feedback: 'Marking paused: ' + (data.degraded.message || 'no credits').slice(0, 80) }); }
-      else setStatus('Could not mark that answer right now.');
+    if (data.error === 'empty_answer') {
+      setStatus('That answer came back empty. Record again, or type it.');
+      $('record').disabled = false;
       return;
     }
-    showResult(data);
-  } catch (e) { setStatus(e.message); }
+    if (data.degraded) {
+      noteDegraded(data.degraded);
+      setStatus('Marking paused. Your earlier answers are safe.');
+      $('record').disabled = false;
+      $('submit').disabled = false;
+      return;
+    }
+    state.answered = data.answered;
+    renderResult(data);
+    renderProgress();
+    setStatus('');
+    if (!playAudio(data.audio)) speakLocal(data.feedback);
+    $('next').classList.remove('hidden');
+    $('next').textContent = state.answered >= state.total ? 'See your report card' : 'Next question';
+  } catch (e) {
+    setStatus('That did not go through: ' + e.message);
+    $('record').disabled = false;
+    $('submit').disabled = false;
+  } finally {
+    state.busy = false;
+  }
 };
 
-function showResult(data) {
-  $('result').classList.remove('hidden');
-  $('verdict').textContent = data.verdict || 'partial';
-  $('verdict').className = 'pill ' + (data.verdict || 'partial');
-  $('score').textContent = data.score != null ? data.score + '/100' : '';
-  $('transcript').textContent = data.transcript ? 'You said: ' + data.transcript : '';
-  $('feedback').textContent = data.feedback || '';
-  $('followUp').textContent = data.followUp ? 'Follow-up: ' + data.followUp : '';
-  if (!playAudio(data.audio)) speakLocal(data.feedback);
-  setStatus('Ask for the next question when you are ready.');
+$('next').onclick = async () => {
+  if (state.answered >= state.total) { await showReport(); return; }
+  await loadQuestion();
+};
+
+// ---------------------------------------------------------------- report
+
+function fillList(id, items, empty) {
+  const el = $(id);
+  el.innerHTML = '';
+  if (!items || !items.length) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = empty;
+    el.appendChild(li);
+    return;
+  }
+  for (const item of items) {
+    const li = document.createElement('li');
+    li.textContent = item;
+    el.appendChild(li);
+  }
 }
+
+async function showReport(force = false) {
+  if (state.busy && !force) return;
+  state.busy = true;
+  show('view-report');
+  $('reportScore').textContent = '…';
+  $('reportSummary').textContent = 'Writing your report card…';
+  try {
+    const r = await post('/api/v2/report', { sessionId: state.sessionId });
+    $('reportScore').textContent = r.score;
+    $('reportOutOf').textContent = ' out of 100, across ' + r.answered + ' of ' + r.total + ' questions';
+    $('reportSummary').textContent = r.summary || '';
+    fillList('solidList', r.solid, 'Nothing stood out as solid yet.');
+    fillList('shakyList', r.shaky, 'Nothing flagged as shaky.');
+    $('weakest').textContent = (r.weakest || []).join(', ') || 'Not enough answers to tell.';
+    $('reviseFirst').textContent = r.reviseFirst || 'Answer a few more questions to get a recommendation.';
+    const rows = $('topicRows');
+    rows.innerHTML = '';
+    for (const t of (r.topics || [])) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td></td><td></td><td></td>';
+      tr.children[0].textContent = t.topic;
+      tr.children[1].textContent = t.attempts;
+      tr.children[2].textContent = t.score;
+      rows.appendChild(tr);
+    }
+    if (r.degraded) banner('The report summary could not be written just now, but the scores below are from your own answers.', 'banner2');
+  } catch (e) {
+    $('reportScore').textContent = '—';
+    $('reportSummary').textContent = 'Could not write the report card: ' + e.message;
+  } finally {
+    state.busy = false;
+  }
+}
+
+$('again').onclick = () => {
+  state.sessionId = null;
+  state.answered = 0;
+  $('notes').value = '';
+  banner('', 'banner');
+  banner('', 'banner2');
+  show('view-start');
+};
 
 fetch('/api/health').then((r) => r.json()).then((h) => {
   if (!h.hasKey) banner('No Sarvam API key on this server. Add SARVAM_API_KEY to .env and restart.');

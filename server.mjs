@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, extname, normalize } from 'node:path';
 import { createSession, askQuestion, gradeAnswer, health } from './lib/engine.mjs';
+import * as viva from './lib/session.mjs';
 
 // Passenger (serv00) passes a socket path in PORT; keep it a string.
 const PORT = process.env.PORT || 3000;
@@ -60,6 +61,28 @@ export const app = http.createServer(async (req, res) => {
       if (url.pathname === '/api/answer') {
         const out = await gradeAnswer(body.sessionId, body);
         return send(res, 200, out);
+      }
+      // A viva session: several questions, adaptive, marks with evidence, report card.
+      if (url.pathname === '/api/v2/session') {
+        const text = String(body.text || '').slice(0, 90000);
+        const session = viva.createSession(text, {
+          questionCount: body.questionCount,
+          language: body.language,
+          subject: body.subject,
+          studentId: body.studentId,
+          weakTopics: body.weakTopics
+        });
+        if (!session.passages.length) return send(res, 400, { error: 'no_passages', message: 'Paste at least a paragraph of notes.' });
+        return send(res, 200, { sessionId: session.id, passages: session.passages.length, total: session.questionCount });
+      }
+      if (url.pathname === '/api/v2/next') {
+        return send(res, 200, await viva.nextQuestion(body.sessionId));
+      }
+      if (url.pathname === '/api/v2/answer') {
+        return send(res, 200, await viva.answer(body.sessionId, body));
+      }
+      if (url.pathname === '/api/v2/report') {
+        return send(res, 200, await viva.report(body.sessionId));
       }
       return send(res, 404, { error: 'not_found' });
     }

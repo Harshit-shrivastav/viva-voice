@@ -2,7 +2,18 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
-## 2026-12-25
+## 2026-12-25, later the same day
+
+- **A viva session, not a single question.** A session is now several questions drawn from different passages, with a progress line ("Question 3 of 6"). If the notes are short it asks fewer questions rather than repeating itself; if a paragraph is long it splits it further so there is always fresh material.
+- **Adaptive.** Every question carries a topic. Score under 60 and the next question presses the same idea from a different angle, with what was missed handed to the question writer. Two tries on one idea and it moves on, so nobody gets stuck.
+- **Marks with evidence.** Each earned point quotes the student's own words that earned it. Each lost point names the passage point and what was missing, in the same terms. Verified live: an answer about memory cells marked 0 against a herd-immunity question, with both missing points quoted and explained.
+- **Report card.** At the end: score out of 100, a two sentence summary, what was solid, what was shaky, the two weakest ideas, one thing to revise first, and a per-idea table with attempts and scores. Verified live on a three question session: 33/100, weakest idea stomatal water balance, revise first spelled out.
+- **One thing per question.** The question writer now asks single-part questions only, after a live session produced a two-part question that was unfair to mark.
+- **Stable topics.** The same idea keeps one label across a session, so the report card does not list it three times under three names.
+- **Phone-first page.** Three states on one page: start, session, report card. After marking, the recorder and the typed box step out of the way and only Next is left.
+- Engine tests now 22, covering the parsers, the passage splitter, the topic labels and the session counters.
+
+## 2026-12-25, morning
 
 - **Try a sample.** A second button under the notes loads a short chapter on vaccines and herd immunity and starts the viva straight away, so a first-time visitor hears a real question in about eight seconds without pasting anything. Measured: click to spoken question 7.4 s. After it, marking a typed answer returned 90/100 correct with feedback and a follow-up.
 - **Recording timer.** While the microphone is open the page shows "Recording… 0:23 (tap again to stop)" so a long answer has a visible clock and the 45 second cap is not a surprise.
