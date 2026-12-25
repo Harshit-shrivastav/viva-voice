@@ -60,6 +60,9 @@ function show(view) {
   for (const v of ['view-start', 'view-session', 'view-report']) {
     $(v).classList.toggle('hidden', v !== view);
   }
+  // The progress panel belongs to the start screen, not on top of a live viva.
+  const panel = $('progressPanel');
+  if (panel) panel.classList.toggle('hidden', view !== 'view-start' || !panel.dataset.has);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -168,7 +171,8 @@ const fmtDate = (iso) => {
 function renderProgressPanel(h) {
   const panel = $('progressPanel');
   const sessions = (h && h.sessions) || [];
-  if (!sessions.length) { panel.classList.add('hidden'); return; }
+  if (!sessions.length) { panel.classList.add('hidden'); delete panel.dataset.has; return; }
+  panel.dataset.has = '1';
   panel.classList.remove('hidden');
 
   const trend = ((h && h.trend) || []).slice(-8);
@@ -352,13 +356,17 @@ $('sample').onclick = () => { $('notes').value = SAMPLE; startViva(SAMPLE); };
 
 function renderProgress() {
   const n = Math.min(state.answered + 1, state.total);
-  $('progress').textContent = state.answered >= state.total ? 'Viva complete' : 'Question ' + n + ' of ' + state.total;
+  const label = state.answered >= state.total ? 'Viva complete'
+    : state.resultShown ? 'Question ' + state.answered + ' of ' + state.total + ' · marked'
+      : 'Question ' + n + ' of ' + state.total;
+  $('progress').textContent = label;
   $('bar').style.width = Math.round((state.answered / state.total) * 100) + '%';
 }
 
 async function loadQuestion(force = false) {
   if (state.busy && !force) return;
   state.busy = true;
+  state.resultShown = false;
   $('result').classList.add('hidden');
   $('next').classList.add('hidden');
   $('record').classList.remove('hidden');
@@ -525,6 +533,7 @@ $('submit').onclick = async () => {
       return;
     }
     state.answered = data.answered;
+    state.resultShown = true;
     renderResult(data);
     renderProgress();
     setStatus('');

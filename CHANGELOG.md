@@ -2,6 +2,11 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, night (cycle 3, part 4)
+
+- The progress panel belongs to the start screen: it now hides during a viva and on the report card, instead of sitting above the question.
+- The question counter no longer jumps ahead while you are reading your mark: it reads "Question 1 of 6 · marked" with the result, then moves to the next question.
+
 ## 2026-12-25, night (cycle 3, part 3)
 
 - **A device token closes the last privacy gap.** The student id alone no longer opens the history or the stored material: the browser also holds a random token, sends it with every request, and the server binds it the first time it sees it. After that, that id works only with that token. Devices that already had an id get a token silently on their next visit and keep their history.
