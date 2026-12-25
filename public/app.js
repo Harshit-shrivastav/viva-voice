@@ -11,6 +11,7 @@ const state = {
   tick: null,
   answered: 0,
   total: 6,
+  language: 'en',
   busy: false
 };
 
@@ -87,7 +88,7 @@ async function startViva(text) {
   state.busy = true;
   banner('', 'banner');
   try {
-    const data = await post('/api/v2/session', { text: notes, questionCount: 6 });
+    const data = await post('/api/v2/session', { text: notes, questionCount: 6, language: state.language });
     state.sessionId = data.sessionId;
     state.total = data.total;
     state.answered = 0;
@@ -100,6 +101,13 @@ async function startViva(text) {
     state.busy = false;
   }
 }
+
+document.querySelectorAll('.chip').forEach((chip) => {
+  chip.onclick = () => {
+    state.language = chip.dataset.lang;
+    document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  };
+});
 
 $('start').onclick = () => startViva();
 $('sample').onclick = () => { $('notes').value = SAMPLE; startViva(SAMPLE); };

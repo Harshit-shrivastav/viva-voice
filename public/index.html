@@ -36,6 +36,9 @@
   .list li { margin:6px 0; line-height:1.4; }
   .quote { color:var(--muted); font-style:italic; }
   .hidden { display:none; }
+  .langs { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .chip { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:14px; }
+  .chip[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
   input.type { width:100%; margin-top:10px; padding:12px; border:1px solid var(--line); border-radius:10px; font: inherit; font-size:16px; }
   table { width:100%; border-collapse:collapse; margin-top:8px; font-size:15px; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
@@ -54,6 +57,12 @@
 <main>
   <section id="view-start" class="card">
     <h2>Your material</h2>
+    <div class="langs" role="group" aria-label="Viva language">
+      <span class="muted">Language</span>
+      <button class="chip" data-lang="en" aria-pressed="true">English</button>
+      <button class="chip" data-lang="hi" aria-pressed="false">हिंदी</button>
+      <button class="chip" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+    </div>
     <textarea id="notes" spellcheck="false" placeholder="Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine."></textarea>
     <div class="row">
       <button id="start">Start the viva</button>

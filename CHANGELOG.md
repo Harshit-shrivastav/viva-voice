@@ -2,6 +2,12 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, evening
+
+- **English, Hindi and Hinglish, end to end.** A three-way switch on the start screen. The question is written in the chosen style, the marking feedback and follow-up are written in it too, and the spoken voice follows the script. Verified live: a Hindi session asked "टीके में मौजूद एंटीजन को शरीर बाहरी क्यों मानता है?" and marked with "आपका उत्तर पत्ती के रंग से संबंधित था..."; a Hinglish session asked "Explain why oxygen release hota hai jab paani molecules split hote hain is process mein?" and marked in Hinglish.
+- Answers are always transcribed with language auto-detect, and the marking prompt states that a mixed answer is judged on content, never on the language or the grammar.
+- The page chrome (buttons, status lines) is still English; only what the student reads as content is localised.
+
 ## 2026-12-25, later the same day
 
 - **A viva session, not a single question.** A session is now several questions drawn from different passages, with a progress line ("Question 3 of 6"). If the notes are short it asks fewer questions rather than repeating itself; if a paragraph is long it splits it further so there is always fresh material.
