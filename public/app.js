@@ -1,11 +1,25 @@
 const $ = (id) => document.getElementById(id);
+const randomHex = (n) => {
+  const bytes = new Uint8Array(n);
+  if (self.crypto && self.crypto.getRandomValues) self.crypto.getRandomValues(bytes);
+  else bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * 256); });
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+// The device token proves this browser is the one that owns the student id.
+const studentToken = (() => {
+  try {
+    let t = localStorage.getItem('viva.token');
+    if (!t || t.length < 16) { t = randomHex(24); localStorage.setItem('viva.token', t); }
+    return t;
+  } catch { return ''; }
+})();
+
 const studentId = (() => {
   try {
     let id = localStorage.getItem('viva.student');
     if (!id) {
-      const bytes = new Uint8Array(12);
-      (self.crypto || {}).getRandomValues ? self.crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * 256); });
-      id = 's' + Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+      id = 's' + randomHex(12);
       localStorage.setItem('viva.student', id);
     }
     return id;
@@ -60,7 +74,7 @@ function toBase64(bytes) {
 }
 
 async function post(path, body) {
-  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-viva-token': studentToken }, body: JSON.stringify({ ...body, studentToken }) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || data.error || ('request failed (HTTP ' + res.status + ')'));
   return data;
@@ -213,7 +227,7 @@ function renderProgressPanel(h) {
 
 async function loadHistory() {
   try {
-    const h = await post('/api/v2/history', { studentId });
+    const h = await post('/api/v2/history', { studentId, studentToken });
     state.history = h;
     renderProgressPanel(h);
   } catch { /* the start screen still works without it */ }
@@ -312,7 +326,7 @@ $('continueLast').onclick = async () => {
   const old = btn.textContent;
   btn.textContent = 'Fetching your last material…';
   try {
-    const r = await fetch('/api/v2/last-material?studentId=' + encodeURIComponent(studentId)).then((x) => x.json());
+    const r = await fetch('/api/v2/last-material?studentId=' + encodeURIComponent(studentId) + '&token=' + encodeURIComponent(studentToken)).then((x) => x.json());
     if (!r || !r.material) { banner('No earlier material found on this device.', 'banner'); btn.disabled = false; btn.textContent = old; return; }
     $('notes').value = r.material;
     $('fileInfo').textContent = 'Last material' + (r.subject ? ' · ' + r.subject : '') + ' · ' + fmtDate(r.createdAt);

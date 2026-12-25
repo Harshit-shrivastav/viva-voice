@@ -2,6 +2,12 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, night (cycle 3, part 3)
+
+- **A device token closes the last privacy gap.** The student id alone no longer opens the history or the stored material: the browser also holds a random token, sends it with every request, and the server binds it the first time it sees it. After that, that id works only with that token. Devices that already had an id get a token silently on their next visit and keep their history.
+- Proven live, ten checks: id with no token 401, id with a short token 401, first real token binds and returns 200, the same id with a wrong token 401, with the right token 200, an old id with a fresh token binds and sees its two earlier sessions, that old id with no token 401, and a shared report card still opens with no token at all. In the browser: the progress panel loads with the right token and stays hidden with a wrong one.
+- A session only saves history and material under a student id whose token checked out, so a stranger cannot write into someone else's history.
+
 ## 2026-12-25, night (cycle 3, part 2)
 
 - **The page chrome follows the chosen language.** Pick हिंदी and the headings, buttons, placeholders, the progress panel, the trend line and the "missed N times" labels all switch with it, so a Hindi student no longer reads a Hindi question under English buttons. Hinglish has its own wording. Idea labels inside the weak-idea chips stay as the examiner named them in that session.

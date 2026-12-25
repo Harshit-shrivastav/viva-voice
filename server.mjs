@@ -30,6 +30,11 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
+// The device token: sent as a header, or as a query parameter for GETs.
+function callerToken(req, url) {
+  return req.headers['x-viva-token'] || url.searchParams.get('token') || '';
+}
+
 // Everything a returning student should see: past sessions, the trend, and the ideas they keep missing.
 function historyPayload(studentId) {
   const sessions = store.historyFor(studentId);
@@ -67,10 +72,14 @@ export const app = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/v2/history') {
-      return send(res, 200, historyPayload(url.searchParams.get('studentId') || ''));
+      const studentId = url.searchParams.get('studentId') || '';
+      if (!store.checkToken(studentId, callerToken(req, url))) return send(res, 401, { error: 'unauthorized' });
+      return send(res, 200, historyPayload(studentId));
     }
     if (req.method === 'GET' && url.pathname === '/api/v2/last-material') {
-      return send(res, 200, store.lastMaterial(url.searchParams.get('studentId') || '') || {});
+      const studentId = url.searchParams.get('studentId') || '';
+      if (!store.checkToken(studentId, callerToken(req, url))) return send(res, 401, { error: 'unauthorized' });
+      return send(res, 200, store.lastMaterial(studentId) || {});
     }
     if (req.method === 'POST') {
       const body = await readBody(req);
@@ -91,11 +100,12 @@ export const app = http.createServer(async (req, res) => {
       // A viva session: several questions, adaptive, marks with evidence, report card.
       if (url.pathname === '/api/v2/session') {
         const text = String(body.text || '').slice(0, 90000);
+        const claimed = body.studentId && store.checkToken(body.studentId, body.studentToken || callerToken(req, url));
         const session = viva.createSession(text, {
           questionCount: body.questionCount,
           language: body.language,
           subject: body.subject,
-          studentId: body.studentId,
+          studentId: claimed ? body.studentId : '',
           weakTopics: body.weakTopics
         });
         if (!session.passages.length) return send(res, 400, { error: 'no_passages', message: 'Paste at least a paragraph of notes.' });
@@ -129,6 +139,9 @@ export const app = http.createServer(async (req, res) => {
       }
       if (url.pathname === '/api/v2/history') {
         const studentId = body.studentId || '';
+        if (!store.checkToken(studentId, body.studentToken || callerToken(req, url))) {
+          return send(res, 401, { error: 'unauthorized', message: 'This device is not recognised for that student id.' });
+        }
         return send(res, 200, historyPayload(studentId));
       }
       return send(res, 404, { error: 'not_found' });
