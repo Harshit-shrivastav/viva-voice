@@ -123,6 +123,7 @@ const CHROME = {
     typedPh: 'Or type your answer instead of speaking', reportCard: 'Report card', solid: 'What was solid', shaky: 'What was shaky',
     weakest: 'Weakest ideas', revise: 'Revise this first', byIdea: 'By idea', again: 'Start another viva', share: 'Share this report card',
     idea: 'Idea', answers: 'Answers', score: 'Score', nothing: 'Nothing yet.',
+    challengeTitle: 'You said the opposite earlier', challengeBody: 'The examiner is asking you to settle it.',
     appeal: 'Argue this mark', appealPh: 'Point at your own words. What did the mark miss?', appealSend: 'Send my argument',
     appealWait: 'The examiner is re-reading your answer…', appealUp: 'The examiner conceded', appealHold: 'The mark holds', appealFail: 'That did not go through.',
     trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'One marked viva so far.', missedCount: 'missed {n} {s}', times: 'times', time: 'time'
@@ -136,6 +137,7 @@ const CHROME = {
     typedPh: 'या बोलने की जगह जवाब टाइप करें', reportCard: 'रिपोर्ट कार्ड', solid: 'क्या मजबूत था', shaky: 'क्या कमजोर था',
     weakest: 'सबसे कमजोर बिंदु', revise: 'पहले यह दोहराएँ', byIdea: 'बिंदु के अनुसार', again: 'नई परीक्षा शुरू करें', share: 'यह रिपोर्ट कार्ड साझा करें',
     idea: 'बिंदु', answers: 'जवाब', score: 'नंबर', nothing: 'अभी कुछ नहीं।',
+    challengeTitle: 'आपने पहले उल्टा कहा था', challengeBody: 'परीक्षक आपसे इसे साफ़ करने को कह रहा है।',
     appeal: 'इस नंबर पर सवाल उठाएँ', appealPh: 'अपने ही शब्दों की ओर इशारा करें। नंबर में क्या छूटा?', appealSend: 'मेरी बात भेजें',
     appealWait: 'परीक्षक आपका जवाब फिर पढ़ रहा है…', appealUp: 'परीक्षक ने मान लिया', appealHold: 'नंबर वही रहेगा', appealFail: 'यह नहीं गया।',
     trendMarked: 'परीक्षाओं के नंबर', latest: 'नवीनतम', first: 'पहला', up: 'ऊपर', down: 'नीचे', steady: 'स्थिर', one: 'अभी एक ही परीक्षा के नंबर हैं।', missedCount: '{n} बार छूटा', times: 'बार', time: 'बार'
@@ -149,6 +151,7 @@ const CHROME = {
     typedPh: 'Ya bolne ki jagah jawab type karo', reportCard: 'Report card', solid: 'Kya strong tha', shaky: 'Kya kamzor tha',
     weakest: 'Sabse kamzor ideas', revise: 'Pehle yeh revise karo', byIdea: 'Idea ke hisaab se', again: 'Naya viva shuru karo', share: 'Yeh report card share karo',
     idea: 'Idea', answers: 'Jawab', score: 'Score', nothing: 'Abhi kuch nahi.',
+    challengeTitle: 'Aapne pehle ulta kaha tha', challengeBody: 'Examiner aapse yeh clear karne ko keh raha hai.',
     appeal: 'Is mark par sawaal uthao', appealPh: 'Apne hi shabdon ki taraf ishara karo. Mark mein kya chhoot gaya?', appealSend: 'Meri baat bhejo',
     appealWait: 'Examiner aapka jawab phir padh raha hai…', appealUp: 'Examiner ne maan liya', appealHold: 'Mark wahi rahega', appealFail: 'Yeh nahi gaya.',
     trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'Abhi ek hi viva ke marks hain.', missedCount: '{n} baar chhoota', times: 'times', time: 'time'
@@ -375,6 +378,7 @@ async function loadQuestion(force = false) {
   state.resultShown = false;
   $('result').classList.add('hidden');
   $('next').classList.add('hidden');
+  if ($('challengeNote')) $('challengeNote').classList.add('hidden');
   $('record').classList.remove('hidden');
   $('submit').classList.remove('hidden');
   $('transcriptInput').classList.remove('hidden');
@@ -403,6 +407,16 @@ async function loadQuestion(force = false) {
     state.topic = data.topic || '';
     state.passageIndex = data.passageIndex;
     $('question').textContent = data.question;
+    const note = $('challengeNote');
+    if (note) {
+      note.classList.toggle('hidden', !data.challenge);
+      if (data.challenge) {
+        const bits = [];
+        if (data.challengeEarlier) bits.push('Earlier: "' + data.challengeEarlier + '"');
+        if (data.challengeLatest) bits.push('Now: "' + data.challengeLatest + '"');
+        $('challengeText').textContent = bits.length ? bits.join('  ·  ') : (CHROME[state.language] || CHROME.en).challengeBody;
+      }
+    }
     $('topicLine').textContent = data.topic ? 'Testing: ' + data.topic + (data.pressing ? ' (going deeper)' : '') : '';
     setStatus('Answer out loud, or type below.');
     $('submit').disabled = false;

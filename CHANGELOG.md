@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, late night (cycle 4, part 2): the examiner remembers
+
+- **The examiner now catches you contradicting yourself.** Before each new question it re-reads the student's last three answers, and if the latest one says the opposite of an earlier one it does not move on: it asks the student to settle it, quoting both. A "You said the opposite earlier" note appears above the question. Wording changes and extra detail are explicitly not treated as contradictions.
+- Proven live: a student said oxygen is released when water splits, then said oxygen comes from the Calvin cycle. The next question was "Do you now agree that the oxygen released in photosynthesis comes from water splitting in the light reactions rather than from the Calvin cycle?" with the challenge flag set.
+- The check is its own small call so a failure can never block the next question, and the question prompt carries the same rule as a second line of defence.
+- The conceded point from an appeal no longer lingers on the Missing list: it moves to Got, and a pass clears the missing list entirely. Re-shot on the live site after the fix.
+
 ## 2026-12-25, late night (cycle 4): the mark can be argued with
 
 - **"Argue this mark" is live.** After any marked answer the student can press it, say what they think the mark missed, and the examiner re-reads the answer word for word. If the words are there it concedes, quotes the student's own sentence, raises the mark and moves the point from Missing to Got. If the words are not there it holds, and quotes the passage sentence the answer failed to say. The examiner is told not to concede because the student is unhappy, only because the words are in the answer.
