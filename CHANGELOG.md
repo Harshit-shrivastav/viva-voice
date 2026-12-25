@@ -2,6 +2,15 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, late night (cycle 4): the mark can be argued with
+
+- **"Argue this mark" is live.** After any marked answer the student can press it, say what they think the mark missed, and the examiner re-reads the answer word for word. If the words are there it concedes, quotes the student's own sentence, raises the mark and moves the point from Missing to Got. If the words are not there it holds, and quotes the passage sentence the answer failed to say. The examiner is told not to concede because the student is unhappy, only because the words are in the answer.
+- Proven live, both directions:
+  - Conceded: an answer marked 60 for missing "why leaves look green" was appealed with the student pointing at their own phrasing, and the examiner conceded 60 to 80 with the quote "chlorophyll which takes in light, mostly the red and the blue, and green bounces off it". Verdict moved to correct.
+  - Held: an answer that did not address the question was appealed and the mark stayed at 10, with the examiner quoting the passage line that was missing.
+- The appeal is saved with the report, so the shared card shows "The student appealed and the examiner conceded: 60 to 80" with the quote. That is the point: every mark comes with a receipt, and a wrong mark can be overturned by the student's own words.
+- Conceded points move from Missing to Got on the page as well, so the card cannot show the same point as both earned and missing.
+
 ## 2026-12-25, night (cycle 3, part 4)
 
 - The progress panel belongs to the start screen: it now hides during a viva and on the report card, instead of sitting above the question.

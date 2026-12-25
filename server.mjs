@@ -117,6 +117,9 @@ export const app = http.createServer(async (req, res) => {
       if (url.pathname === '/api/v2/answer') {
         return send(res, 200, await viva.answer(body.sessionId, body));
       }
+      if (url.pathname === '/api/v2/appeal') {
+        return send(res, 200, await viva.appeal(body.sessionId, { turnIndex: body.turnIndex, text: body.text }));
+      }
       if (url.pathname === '/api/v2/report') {
         const report = await viva.report(body.sessionId);
         // Keep it on disk so the card can be shared and the next viva can start where this one hurt.

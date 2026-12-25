@@ -118,6 +118,14 @@
       <ul id="missedList" class="list"></ul>
       <div id="feedback" style="margin-top:10px"></div>
       <div id="followUp" class="muted" style="margin-top:6px"></div>
+      <div id="appealBox" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">
+        <button id="appealBtn" class="ghost" data-i18n="appeal">Argue this mark</button>
+        <div id="appealForm" class="hidden" style="margin-top:8px">
+          <input id="appealText" class="type" data-i18n-ph="appealPh" placeholder="Point at your own words. What did the mark miss?" />
+          <div class="row" style="margin-top:8px"><button id="appealSend" data-i18n="appealSend">Send my argument</button></div>
+        </div>
+        <div id="appealResult" style="margin-top:8px"></div>
+      </div>
     </div>
   </section>
 

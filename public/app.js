@@ -123,6 +123,8 @@ const CHROME = {
     typedPh: 'Or type your answer instead of speaking', reportCard: 'Report card', solid: 'What was solid', shaky: 'What was shaky',
     weakest: 'Weakest ideas', revise: 'Revise this first', byIdea: 'By idea', again: 'Start another viva', share: 'Share this report card',
     idea: 'Idea', answers: 'Answers', score: 'Score', nothing: 'Nothing yet.',
+    appeal: 'Argue this mark', appealPh: 'Point at your own words. What did the mark miss?', appealSend: 'Send my argument',
+    appealWait: 'The examiner is re-reading your answer…', appealUp: 'The examiner conceded', appealHold: 'The mark holds', appealFail: 'That did not go through.',
     trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'One marked viva so far.', missedCount: 'missed {n} {s}', times: 'times', time: 'time'
   },
   hi: {
@@ -134,6 +136,8 @@ const CHROME = {
     typedPh: 'या बोलने की जगह जवाब टाइप करें', reportCard: 'रिपोर्ट कार्ड', solid: 'क्या मजबूत था', shaky: 'क्या कमजोर था',
     weakest: 'सबसे कमजोर बिंदु', revise: 'पहले यह दोहराएँ', byIdea: 'बिंदु के अनुसार', again: 'नई परीक्षा शुरू करें', share: 'यह रिपोर्ट कार्ड साझा करें',
     idea: 'बिंदु', answers: 'जवाब', score: 'नंबर', nothing: 'अभी कुछ नहीं।',
+    appeal: 'इस नंबर पर सवाल उठाएँ', appealPh: 'अपने ही शब्दों की ओर इशारा करें। नंबर में क्या छूटा?', appealSend: 'मेरी बात भेजें',
+    appealWait: 'परीक्षक आपका जवाब फिर पढ़ रहा है…', appealUp: 'परीक्षक ने मान लिया', appealHold: 'नंबर वही रहेगा', appealFail: 'यह नहीं गया।',
     trendMarked: 'परीक्षाओं के नंबर', latest: 'नवीनतम', first: 'पहला', up: 'ऊपर', down: 'नीचे', steady: 'स्थिर', one: 'अभी एक ही परीक्षा के नंबर हैं।', missedCount: '{n} बार छूटा', times: 'बार', time: 'बार'
   },
   hinglish: {
@@ -145,6 +149,8 @@ const CHROME = {
     typedPh: 'Ya bolne ki jagah jawab type karo', reportCard: 'Report card', solid: 'Kya strong tha', shaky: 'Kya kamzor tha',
     weakest: 'Sabse kamzor ideas', revise: 'Pehle yeh revise karo', byIdea: 'Idea ke hisaab se', again: 'Naya viva shuru karo', share: 'Yeh report card share karo',
     idea: 'Idea', answers: 'Jawab', score: 'Score', nothing: 'Abhi kuch nahi.',
+    appeal: 'Is mark par sawaal uthao', appealPh: 'Apne hi shabdon ki taraf ishara karo. Mark mein kya chhoot gaya?', appealSend: 'Meri baat bhejo',
+    appealWait: 'Examiner aapka jawab phir padh raha hai…', appealUp: 'Examiner ne maan liya', appealHold: 'Mark wahi rahega', appealFail: 'Yeh nahi gaya.',
     trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'Abhi ek hi viva ke marks hain.', missedCount: '{n} baar chhoota', times: 'times', time: 'time'
   }
 };
@@ -412,6 +418,62 @@ async function loadQuestion(force = false) {
   }
 }
 
+$('appealBtn').onclick = () => {
+  $('appealForm').classList.remove('hidden');
+  $('appealText').focus();
+};
+
+$('appealSend').onclick = async () => {
+  const c = CHROME[state.language] || CHROME.en;
+  const text = ($('appealText').value || '').trim();
+  const out = $('appealResult');
+  if (text.length < 8) { out.textContent = 'Say a little more first.'; return; }
+  out.textContent = c.appealWait;
+  $('appealSend').disabled = true;
+  try {
+    const r = await post('/api/v2/appeal', { sessionId: state.sessionId, turnIndex: state.turnIndex, text });
+    if (r.degraded) { out.textContent = c.appealFail; noteDegraded(r.degraded); return; }
+    if (r.conceded) {
+      out.textContent = c.appealUp + ': ' + r.oldScore + ' → ' + r.newScore + '. ' + (r.reason || '') + (r.quote ? ' "' + r.quote + '"' : '');
+      $('score').textContent = r.newScore + '/100';
+      const v = $('verdict');
+      v.textContent = r.newScore >= 70 ? 'correct' : 'partial';
+      v.className = 'pill ' + v.textContent;
+      // The conceded point moves from Missing to Got, so the card stops contradicting itself.
+      if (Array.isArray(r.got) && Array.isArray(r.missed)) {
+        const got = $('gotList');
+        got.innerHTML = '';
+        for (const g of r.got) {
+          const li = document.createElement('li');
+          li.textContent = g.point;
+          if (g.evidence) {
+            const q = document.createElement('span');
+            q.className = 'muted';
+            q.textContent = ' — you said: "' + g.evidence + '"';
+            li.appendChild(q);
+          }
+          got.appendChild(li);
+        }
+        const missed = $('missedList');
+        missed.innerHTML = '';
+        for (const m of r.missed) {
+          const li = document.createElement('li');
+          li.textContent = 'Missing: ' + m.point + (m.evidence ? ' (' + m.evidence + ')' : '');
+          missed.appendChild(li);
+        }
+      }
+    } else {
+      out.textContent = c.appealHold + '. ' + (r.reason || '') + (r.quote ? ' "' + r.quote + '"' : '');
+    }
+    $('appealForm').classList.add('hidden');
+    $('appealBtn').classList.add('hidden');
+  } catch (e) {
+    out.textContent = c.appealFail + ' ' + e.message;
+  } finally {
+    $('appealSend').disabled = false;
+  }
+};
+
 $('record').onclick = async () => {
   if (state.recorder && state.recorder.state === 'recording') { state.recorder.stop(); return; }
   try {
@@ -444,6 +506,11 @@ $('record').onclick = async () => {
 };
 
 function renderResult(d) {
+  state.turnIndex = d.index != null ? d.index : (state.answered || 1);
+  $('appealForm').classList.add('hidden');
+  $('appealText').value = '';
+  $('appealResult').textContent = '';
+  $('appealBtn').classList.remove('hidden');
   $('result').classList.remove('hidden');
   // Once it is marked, the recorder and the typed box are noise: only Next matters.
   $('record').classList.add('hidden');
