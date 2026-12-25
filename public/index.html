@@ -57,39 +57,39 @@
 <body>
 <header>
   <h1>Viva Voice</h1>
-  <p>Your own notes become an oral exam. Answer out loud, get marked against the passage you studied.</p>
+  <p data-i18n="sub">Your own notes become an oral exam. Answer out loud, get marked against the passage you studied.</p>
 </header>
 
 <main>
   <section id="progressPanel" class="card hidden">
-    <h2 style="margin-top:0">Your progress</h2>
+    <h2 style="margin-top:0" data-i18n="progress">Your progress</h2>
     <div id="trendLine" class="muted"></div>
     <div id="trendBars" class="bars"></div>
-    <h2 style="margin-top:16px">Where you keep losing marks</h2>
+    <h2 style="margin-top:16px" data-i18n="losing">Where you keep losing marks</h2>
     <div id="weakStats" class="muted">Nothing yet.</div>
-    <h2 style="margin-top:16px">Past vivas</h2>
+    <h2 style="margin-top:16px" data-i18n="past">Past vivas</h2>
     <ul id="pastSessions" class="list"></ul>
-    <div class="row"><button id="continueLast" class="ghost">Continue where I left off</button></div>
+    <div class="row"><button id="continueLast" class="ghost" data-i18n="cont">Continue where I left off</button></div>
   </section>
 
   <section id="view-start" class="card">
-    <h2>Your material</h2>
+    <h2 data-i18n="material">Your material</h2>
     <div class="langs" role="group" aria-label="Viva language">
-      <span class="muted">Language</span>
+      <span class="muted" data-i18n="lang">Language</span>
       <button class="chip" data-lang="en" aria-pressed="true">English</button>
       <button class="chip" data-lang="hi" aria-pressed="false">हिंदी</button>
       <button class="chip" data-lang="hinglish" aria-pressed="false">Hinglish</button>
     </div>
-    <textarea id="notes" spellcheck="false" placeholder="Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine."></textarea>
-    <input id="subject" class="type" placeholder="Subject (optional), for example Biology ch.6" />
+    <textarea id="notes" spellcheck="false" data-i18n-ph="notesPh" placeholder="Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine."></textarea>
+    <input id="subject" class="type" data-i18n-ph="subjectPh" placeholder="Subject (optional), for example Biology ch.6" />
     <div class="row" style="margin-top:10px">
-      <label class="chip" for="pdf" style="cursor:pointer">Upload a PDF or text file</label>
+      <label class="chip" for="pdf" style="cursor:pointer" data-i18n="upload">Upload a PDF or text file</label>
       <input id="pdf" type="file" accept="application/pdf,text/plain,.pdf,.txt,.md" style="display:none" />
       <span id="fileInfo" class="muted"></span>
     </div>
     <div class="row">
-      <button id="start">Start the viva</button>
-      <button id="sample" class="ghost">Try a sample</button>
+      <button id="start" data-i18n="start">Start the viva</button>
+      <button id="sample" class="ghost" data-i18n="sample">Try a sample</button>
       <span id="sessionInfo" class="muted"></span>
     </div>
     <div id="banner" class="banner"></div>
@@ -103,11 +103,11 @@
     <div id="question" class="q">Getting your first question…</div>
     <div id="topicLine" class="muted"></div>
     <div class="row">
-      <button id="record">Record answer</button>
-      <button id="submit" class="ghost" disabled>Submit answer</button>
-      <button id="next" class="hidden">Next question</button>
+      <button id="record" data-i18n="record">Record answer</button>
+      <button id="submit" class="ghost" disabled data-i18n="submit">Submit answer</button>
+      <button id="next" class="hidden" data-i18n="next">Next question</button>
     </div>
-    <input id="transcriptInput" class="type" placeholder="Or type your answer instead of speaking" />
+    <input id="transcriptInput" class="type" data-i18n-ph="typedPh" placeholder="Or type your answer instead of speaking" />
     <div id="status" class="muted" style="margin-top:10px"></div>
     <div id="banner2" class="banner"></div>
 
@@ -122,25 +122,25 @@
   </section>
 
   <section id="view-report" class="card hidden">
-    <h2>Report card</h2>
+    <h2 data-i18n="reportCard">Report card</h2>
     <div><span id="reportScore" class="big">0</span><span class="muted" id="reportOutOf"></span></div>
     <div id="reportSummary" style="margin-top:10px"></div>
-    <h2 style="margin-top:18px">What was solid</h2>
+    <h2 style="margin-top:18px" data-i18n="solid">What was solid</h2>
     <ul id="solidList" class="list"></ul>
-    <h2 style="margin-top:14px">What was shaky</h2>
+    <h2 style="margin-top:14px" data-i18n="shaky">What was shaky</h2>
     <ul id="shakyList" class="list"></ul>
-    <h2 style="margin-top:14px">Weakest ideas</h2>
+    <h2 style="margin-top:14px" data-i18n="weakest">Weakest ideas</h2>
     <div id="weakest" class="muted"></div>
-    <h2 style="margin-top:14px">Revise this first</h2>
+    <h2 style="margin-top:14px" data-i18n="revise">Revise this first</h2>
     <div id="reviseFirst"></div>
-    <h2 style="margin-top:18px">By idea</h2>
+    <h2 style="margin-top:18px" data-i18n="byIdea">By idea</h2>
     <table><thead><tr><th>Idea</th><th>Answers</th><th>Score</th></tr></thead><tbody id="topicRows"></tbody></table>
     <div id="shareBox" class="hidden" style="margin-top:16px">
-      <h2 style="margin-top:0">Share this report card</h2>
+      <h2 style="margin-top:0" data-i18n="share">Share this report card</h2>
       <p class="muted" style="margin:0 0 8px">Anyone with this link can read it. No login, no editing.</p>
       <div class="row"><a id="shareLink" class="ghost" href="#" target="_blank" rel="noopener">Open the shareable card</a><button id="copyLink" class="ghost">Copy link</button></div>
     </div>
-    <div class="row"><button id="again" class="ghost">Start another viva</button></div>
+    <div class="row"><button id="again" class="ghost" data-i18n="again">Start another viva</button></div>
   </section>
 </main>
 

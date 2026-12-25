@@ -2,6 +2,12 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, night (cycle 3, part 2)
+
+- **The page chrome follows the chosen language.** Pick हिंदी and the headings, buttons, placeholders, the progress panel, the trend line and the "missed N times" labels all switch with it, so a Hindi student no longer reads a Hindi question under English buttons. Hinglish has its own wording. Idea labels inside the weak-idea chips stay as the examiner named them in that session.
+- **Privacy check on the shared card, done and clean.** A shared report card renders only the report: score, summary, solid, shaky, weakest ideas, revise-first, per-idea table and per-question evidence. The stored study material is never rendered; the last 40 characters of the material do not appear anywhere in the card, and the word "material" does not appear at all. `/data/...`, `/public/../data/...` and percent-encoded traversal on `/r/` all return 404 or 400, so the report JSON is not reachable from the web root.
+- New devices get a 24 character random student id (was 8 characters) for the progress history.
+
 ## 2026-12-25, night (cycle 3)
 
 - **The memory is visible: a progress panel above the notes box.** A returning student sees their last vivas with date, subject and score (each linking to its shared card), a small bar trend across them ("2 marked vivas · latest 0, first 90 (down 90)"), and every idea they keep missing with how many times. One button, "Continue where I left off", reloads their last material and starts a new viva seeded with those weak ideas, so the second sitting begins where the first one hurt.

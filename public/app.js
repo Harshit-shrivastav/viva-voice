@@ -2,7 +2,12 @@ const $ = (id) => document.getElementById(id);
 const studentId = (() => {
   try {
     let id = localStorage.getItem('viva.student');
-    if (!id) { id = 's' + Math.random().toString(36).slice(2, 10); localStorage.setItem('viva.student', id); }
+    if (!id) {
+      const bytes = new Uint8Array(12);
+      (self.crypto || {}).getRandomValues ? self.crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * 256); });
+      id = 's' + Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('viva.student', id);
+    }
     return id;
   } catch { return ''; }
 })();
@@ -87,6 +92,59 @@ function noteDegraded(d) {
   banner(why, 'banner2');
 }
 
+// ---------------------------------------------------------------- chrome
+
+// Only the page furniture is translated here: buttons, headings, placeholders.
+// Everything the viva itself says already follows the chosen language from the server.
+const CHROME = {
+  en: {
+    sub: 'Your own notes become an oral exam. Answer out loud, get marked against the passage you studied.',
+    progress: 'Your progress', losing: 'Where you keep losing marks', past: 'Past vivas', cont: 'Continue where I left off',
+    material: 'Your material', lang: 'Language', notesPh: 'Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine.',
+    subjectPh: 'Subject (optional), for example Biology ch.6', upload: 'Upload a PDF or text file', start: 'Start the viva', sample: 'Try a sample',
+    record: 'Record answer', submit: 'Submit answer', next: 'Next question', report: 'See your report card',
+    typedPh: 'Or type your answer instead of speaking', reportCard: 'Report card', solid: 'What was solid', shaky: 'What was shaky',
+    weakest: 'Weakest ideas', revise: 'Revise this first', byIdea: 'By idea', again: 'Start another viva', share: 'Share this report card',
+    idea: 'Idea', answers: 'Answers', score: 'Score', nothing: 'Nothing yet.',
+    trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'One marked viva so far.', missedCount: 'missed {n} {s}', times: 'times', time: 'time'
+  },
+  hi: {
+    sub: 'आपके नोट्स से मौखिक परीक्षा। बोलकर जवाब दें, उसी पैराग्राफ के आधार पर नंबर मिलेंगे।',
+    progress: 'आपकी प्रगति', losing: 'जहाँ बार बार नंबर कटते हैं', past: 'पिछली परीक्षाएँ', cont: 'जहाँ छोड़ा था वहीं से शुरू करें',
+    material: 'आपकी सामग्री', lang: 'भाषा', notesPh: 'अध्याय, नोट्स या सारांश पेस्ट करें। कुछ पैराग्राफ काफी हैं, पूरा अध्याय भी ठीक है।',
+    subjectPh: 'विषय (वैकल्पिक), जैसे जीव विज्ञान अध्याय 6', upload: 'PDF या टेक्स्ट फ़ाइल चुनें', start: 'परीक्षा शुरू करें', sample: 'नमूना देखें',
+    record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', report: 'रिपोर्ट कार्ड देखें',
+    typedPh: 'या बोलने की जगह जवाब टाइप करें', reportCard: 'रिपोर्ट कार्ड', solid: 'क्या मजबूत था', shaky: 'क्या कमजोर था',
+    weakest: 'सबसे कमजोर बिंदु', revise: 'पहले यह दोहराएँ', byIdea: 'बिंदु के अनुसार', again: 'नई परीक्षा शुरू करें', share: 'यह रिपोर्ट कार्ड साझा करें',
+    idea: 'बिंदु', answers: 'जवाब', score: 'नंबर', nothing: 'अभी कुछ नहीं।',
+    trendMarked: 'परीक्षाओं के नंबर', latest: 'नवीनतम', first: 'पहला', up: 'ऊपर', down: 'नीचे', steady: 'स्थिर', one: 'अभी एक ही परीक्षा के नंबर हैं।', missedCount: '{n} बार छूटा', times: 'बार', time: 'बार'
+  },
+  hinglish: {
+    sub: 'Aapke notes se oral exam. Bolke jawab do, usi passage ke against marks milenge.',
+    progress: 'Aapki progress', losing: 'Jahan baar baar marks kat rahe hain', past: 'Pichhli vivas', cont: 'Jahan chhoda tha wahan se shuru karo',
+    material: 'Aapka material', lang: 'Language', notesPh: 'Chapter, notes ya summary paste karo. Kuch paragraphs kaafi hain, poora chapter bhi theek hai.',
+    subjectPh: 'Subject (optional), jaise Biology ch.6', upload: 'PDF ya text file chuno', start: 'Viva shuru karo', sample: 'Sample dekho',
+    record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', report: 'Report card dekho',
+    typedPh: 'Ya bolne ki jagah jawab type karo', reportCard: 'Report card', solid: 'Kya strong tha', shaky: 'Kya kamzor tha',
+    weakest: 'Sabse kamzor ideas', revise: 'Pehle yeh revise karo', byIdea: 'Idea ke hisaab se', again: 'Naya viva shuru karo', share: 'Yeh report card share karo',
+    idea: 'Idea', answers: 'Jawab', score: 'Score', nothing: 'Abhi kuch nahi.',
+    trendMarked: 'marked vivas', latest: 'latest', first: 'first', up: 'up', down: 'down', steady: 'steady', one: 'Abhi ek hi viva ke marks hain.', missedCount: '{n} baar chhoota', times: 'times', time: 'time'
+  }
+};
+
+function applyChrome(lang) {
+  const t = CHROME[lang] || CHROME.en;
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const v = t[el.getAttribute('data-i18n')];
+    if (v) el.textContent = v;
+  }
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) {
+    const v = t[el.getAttribute('data-i18n-ph')];
+    if (v) el.placeholder = v;
+  }
+  document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+}
+
 // ---------------------------------------------------------------- progress
 
 const fmtDate = (iso) => {
@@ -120,21 +178,24 @@ function renderProgressPanel(h) {
     const first = trend[0].score;
     const last = trend[trend.length - 1].score;
     const delta = last - first;
-    $('trendLine').textContent = trend.length + ' marked vivas · latest ' + last + ', first ' + first + (delta > 0 ? ' (up ' + delta + ')' : delta < 0 ? ' (down ' + Math.abs(delta) + ')' : ' (steady)');
+    const c = CHROME[state.language] || CHROME.en;
+    $('trendLine').textContent = trend.length + ' ' + c.trendMarked + ' · ' + c.latest + ' ' + last + ', ' + c.first + ' ' + first
+      + (delta > 0 ? ' (' + c.up + ' ' + delta + ')' : delta < 0 ? ' (' + c.down + ' ' + Math.abs(delta) + ')' : ' (' + c.steady + ')');
   } else {
-    $('trendLine').textContent = 'One marked viva so far.';
+    $('trendLine').textContent = (CHROME[state.language] || CHROME.en).one;
   }
 
   const stats = (h && h.stats) || [];
   const wrap = $('weakStats');
   wrap.innerHTML = '';
-  if (!stats.length) { wrap.textContent = 'Nothing yet.'; }
+  if (!stats.length) { wrap.textContent = (CHROME[state.language] || CHROME.en).nothing; }
   for (const s of stats.slice(0, 8)) {
     const chip = document.createElement('span');
     chip.className = 'tag';
     chip.innerHTML = '<b></b> <span class="muted"></span>';
     chip.children[0].textContent = s.topic;
-    chip.children[1].textContent = 'missed ' + s.count + (s.count === 1 ? ' time' : ' times');
+    const c = CHROME[state.language] || CHROME.en;
+    chip.children[1].textContent = String(c.missedCount || 'missed {n} {s}').replace('{n}', s.count).replace('{s}', s.count === 1 ? c.time : c.times);
     wrap.appendChild(chip);
   }
 
@@ -240,6 +301,8 @@ document.querySelectorAll('.chip').forEach((chip) => {
   chip.onclick = () => {
     state.language = chip.dataset.lang;
     document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    applyChrome(state.language);
+    if (state.history) renderProgressPanel(state.history);
   };
 });
 
@@ -262,6 +325,7 @@ $('continueLast').onclick = async () => {
   }
 };
 
+applyChrome(state.language || 'en');
 loadHistory();
 
 const pdfInput = $('pdf');
