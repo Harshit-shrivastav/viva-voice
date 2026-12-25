@@ -2,6 +2,12 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-25, night
+
+- **Report cards are kept and can be shared.** A finished viva is saved on the server, and the report card gets a link (`/r/<session>`) that opens a read-only page for a teacher or a parent. No login, no editing, works on a phone. Verified live: a one-answer session produced `https://viva.iamharshit.serv00.net/r/03ca9ce1-fa23-45b9-9354-8a53917128da`, which shows the score, the summary, the weakest ideas, what to revise first, a per-idea table and the evidence for every question.
+- **Per-student history.** The page remembers a student on that device and sends the last sessions' weak ideas into the next viva, so a second session starts where the first one hurt. `/api/v2/history` returns the last 50 sessions and the weak-topic list.
+- Reports are written atomically to `data/reports` and `data/students`; ids are sanitised, so a crafted link cannot read another file.
+
 ## 2026-12-25, evening
 
 - **English, Hindi and Hinglish, end to end.** A three-way switch on the start screen. The question is written in the chosen style, the marking feedback and follow-up are written in it too, and the spoken voice follows the script. Verified live: a Hindi session asked "टीके में मौजूद एंटीजन को शरीर बाहरी क्यों मानता है?" and marked with "आपका उत्तर पत्ती के रंग से संबंधित था..."; a Hinglish session asked "Explain why oxygen release hota hai jab paani molecules split hote hain is process mein?" and marked in Hinglish.

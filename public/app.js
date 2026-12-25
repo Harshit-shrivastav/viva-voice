@@ -1,4 +1,12 @@
 const $ = (id) => document.getElementById(id);
+const studentId = (() => {
+  try {
+    let id = localStorage.getItem('viva.student');
+    if (!id) { id = 's' + Math.random().toString(36).slice(2, 10); localStorage.setItem('viva.student', id); }
+    return id;
+  } catch { return ''; }
+})();
+
 const state = {
   sessionId: null,
   question: null,
@@ -88,7 +96,13 @@ async function startViva(text) {
   state.busy = true;
   banner('', 'banner');
   try {
-    const data = await post('/api/v2/session', { text: notes, questionCount: 6, language: state.language });
+    let weakTopics = [];
+    try {
+      const h = await post('/api/v2/history', { studentId });
+      weakTopics = h.weakTopics || [];
+      if (weakTopics.length) banner('Last time your weakest ideas were: ' + weakTopics.join(', ') + '. This viva will push on them.', 'banner2');
+    } catch {}
+    const data = await post('/api/v2/session', { text: notes, questionCount: 6, language: state.language, studentId, weakTopics });
     state.sessionId = data.sessionId;
     state.total = data.total;
     state.answered = 0;
@@ -336,6 +350,18 @@ async function showReport(force = false) {
       tr.children[1].textContent = t.attempts;
       tr.children[2].textContent = t.score;
       rows.appendChild(tr);
+    }
+    const box = $('shareBox');
+    if (r.shareUrl) {
+      const full = location.origin + r.shareUrl;
+      $('shareLink').href = full;
+      $('copyLink').onclick = async () => {
+        try { await navigator.clipboard.writeText(full); $('copyLink').textContent = 'Copied'; }
+        catch { $('copyLink').textContent = full; }
+      };
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
     }
     if (r.degraded) banner('The report summary could not be written just now, but the scores below are from your own answers.', 'banner2');
   } catch (e) {

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { join, extname, normalize } from 'node:path';
 import { createSession, askQuestion, gradeAnswer, health } from './lib/engine.mjs';
 import * as viva from './lib/session.mjs';
+import * as store from './lib/store.mjs';
 
 // Passenger (serv00) passes a socket path in PORT; keep it a string.
 const PORT = process.env.PORT || 3000;
@@ -46,6 +47,16 @@ export const app = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, await health());
+    if (req.method === 'GET' && url.pathname.startsWith('/r/')) {
+      const record = store.getReport(decodeURIComponent(url.pathname.slice(3)));
+      if (!record) { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end('<p>No report card at this link.'); return; }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(store.renderReportPage(record));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/v2/history') {
+      return send(res, 200, { sessions: store.historyFor(url.searchParams.get('studentId') || ''), weakTopics: store.weakTopicsFor(url.searchParams.get('studentId') || '') });
+    }
     if (req.method === 'POST') {
       const body = await readBody(req);
       if (url.pathname === '/api/session') {
@@ -82,7 +93,27 @@ export const app = http.createServer(async (req, res) => {
         return send(res, 200, await viva.answer(body.sessionId, body));
       }
       if (url.pathname === '/api/v2/report') {
-        return send(res, 200, await viva.report(body.sessionId));
+        const report = await viva.report(body.sessionId);
+        // Keep it on disk so the card can be shared and the next viva can start where this one hurt.
+        try {
+          const meta = viva.sessionMeta(body.sessionId) || {};
+          store.saveReport({
+            id: body.sessionId,
+            studentId: meta.studentId || body.studentId,
+            subject: meta.subject,
+            language: meta.language,
+            report,
+            turns: report.turns
+          });
+          report.shareUrl = '/r/' + encodeURIComponent(body.sessionId);
+        } catch (e) {
+          report.shareError = String(e?.message || e);
+        }
+        return send(res, 200, report);
+      }
+      if (url.pathname === '/api/v2/history') {
+        const studentId = body.studentId || '';
+        return send(res, 200, { sessions: store.historyFor(studentId), weakTopics: store.weakTopicsFor(studentId) });
       }
       return send(res, 404, { error: 'not_found' });
     }
