@@ -2,6 +2,10 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-26, morning
+
+- `.gitignore` now covers `data/`, where reports and stored study material live, so running the app from a checkout can never commit a student's answers or notes.
+
 ## 2026-12-26, early hours (cycle 5)
 
 - A refused appeal now reads as a refusal: "Appeal heard, and rejected. The mark stays at 40/100." followed by what was missing and the passage sentence, instead of a bare "The mark holds". A judge or a student should never mistake a refusal for the app failing.
