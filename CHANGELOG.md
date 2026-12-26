@@ -2,6 +2,10 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-26, midday
+
+- **A viva can be reopened from a link.** `?session=<id>` puts the page straight back into that viva and asks the next question, which also means a reload or a dropped connection no longer loses your place. The question counter and the bar now reflect the answers already given instead of resetting to question one.
+
 ## 2026-12-26, late morning
 
 - The refused-appeal line now says "The examiner points at: ..." instead of "The passage says: ...", because the quote can be the student's own sentence as well as a passage line, and labelling one as the other was wrong.

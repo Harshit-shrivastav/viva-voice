@@ -355,6 +355,17 @@ $('continueLast').onclick = async () => {
 applyChrome(state.language || 'en');
 loadHistory();
 
+// A viva can be reopened from a link: ?session=<id> puts the page straight back into it.
+(() => {
+  try {
+    const wanted = new URLSearchParams(location.search).get('session');
+    if (!wanted) return;
+    state.sessionId = wanted;
+    show('view-session');
+    loadQuestion(true);
+  } catch { /* a bad link just leaves the start screen */ }
+})();
+
 const pdfInput = $('pdf');
 if (pdfInput) pdfInput.onchange = () => handleFile(pdfInput.files && pdfInput.files[0]);
 
@@ -403,6 +414,9 @@ async function loadQuestion(force = false) {
       }
       return;
     }
+    if (typeof data.answered === 'number') state.answered = data.answered;
+    if (typeof data.total === 'number') state.total = data.total;
+    renderProgress();
     state.question = data.question;
     state.topic = data.topic || '';
     state.passageIndex = data.passageIndex;
