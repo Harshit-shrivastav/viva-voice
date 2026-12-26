@@ -114,11 +114,20 @@ export const app = http.createServer(async (req, res) => {
       if (url.pathname === '/api/v2/next') {
         return send(res, 200, await viva.nextQuestion(body.sessionId));
       }
+      if (url.pathname === '/api/v2/transcribe') {
+        // The examiner writes down what it heard before it marks, so the student can fix a misheard word.
+        return send(res, 200, await viva.transcribeOnly(body));
+      }
       if (url.pathname === '/api/v2/answer') {
         return send(res, 200, await viva.answer(body.sessionId, body));
       }
       if (url.pathname === '/api/v2/appeal') {
-        return send(res, 200, await viva.appeal(body.sessionId, { turnIndex: body.turnIndex, text: body.text }));
+        try {
+          return send(res, 200, await viva.appeal(body.sessionId, { turnIndex: body.turnIndex, text: body.text }));
+        } catch (e) {
+          // A bad session or turn is the caller's mistake, not a server fault.
+          return send(res, 400, { error: 'bad_appeal', message: String(e?.message || e) });
+        }
       }
       if (url.pathname === '/api/v2/report') {
         const report = await viva.report(body.sessionId);

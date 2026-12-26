@@ -120,7 +120,11 @@ const CHROME = {
     material: 'Your material', lang: 'Language', notesPh: 'Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine.',
     subjectPh: 'Subject (optional), for example Biology ch.6', upload: 'Upload a PDF or text file', start: 'Start the viva', sample: 'Try a sample',
     record: 'Record answer', submit: 'Submit answer', next: 'Next question', report: 'See your report card',
-    typedPh: 'Or type your answer instead of speaking', reportCard: 'Report card', solid: 'What was solid', shaky: 'What was shaky',
+    typedPh: 'Or type your answer instead of speaking', heardLabel: 'The examiner will mark exactly this:',
+    heardStatus: 'That is what the examiner heard. Fix any word it got wrong, then submit.',
+    heardFail: 'Could not catch the words just now. Submit and the examiner will listen to the recording itself.',
+    heardEmpty: 'It did not catch any words. Try again, or type the answer.',
+    reportCard: 'Report card', solid: 'What was solid', shaky: 'What was shaky',
     weakest: 'Weakest ideas', revise: 'Revise this first', byIdea: 'By idea', again: 'Start another viva', share: 'Share this report card',
     idea: 'Idea', answers: 'Answers', score: 'Score', nothing: 'Nothing yet.',
     challengeTitle: 'You said the opposite earlier', challengeBody: 'The examiner is asking you to settle it.',
@@ -134,7 +138,11 @@ const CHROME = {
     material: 'आपकी सामग्री', lang: 'भाषा', notesPh: 'अध्याय, नोट्स या सारांश पेस्ट करें। कुछ पैराग्राफ काफी हैं, पूरा अध्याय भी ठीक है।',
     subjectPh: 'विषय (वैकल्पिक), जैसे जीव विज्ञान अध्याय 6', upload: 'PDF या टेक्स्ट फ़ाइल चुनें', start: 'परीक्षा शुरू करें', sample: 'नमूना देखें',
     record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', report: 'रिपोर्ट कार्ड देखें',
-    typedPh: 'या बोलने की जगह जवाब टाइप करें', reportCard: 'रिपोर्ट कार्ड', solid: 'क्या मजबूत था', shaky: 'क्या कमजोर था',
+    typedPh: 'या बोलने की जगह जवाब टाइप करें', heardLabel: 'परीक्षक ठीक यही शब्द जाँचेगा:',
+    heardStatus: 'परीक्षक ने यही सुना। कोई शब्द गलत पकड़ा हो तो ठीक करें, फिर जमा करें।',
+    heardFail: 'अभी शब्द नहीं पकड़ पाए। जमा करें, परीक्षक रिकॉर्डिंग खुद सुनेगा।',
+    heardEmpty: 'कोई शब्द नहीं पकड़ा। फिर कोशिश करें या जवाब टाइप करें।',
+    reportCard: 'रिपोर्ट कार्ड', solid: 'क्या मजबूत था', shaky: 'क्या कमजोर था',
     weakest: 'सबसे कमजोर बिंदु', revise: 'पहले यह दोहराएँ', byIdea: 'बिंदु के अनुसार', again: 'नई परीक्षा शुरू करें', share: 'यह रिपोर्ट कार्ड साझा करें',
     idea: 'बिंदु', answers: 'जवाब', score: 'नंबर', nothing: 'अभी कुछ नहीं।',
     challengeTitle: 'आपने पहले उल्टा कहा था', challengeBody: 'परीक्षक आपसे इसे साफ़ करने को कह रहा है।',
@@ -148,7 +156,11 @@ const CHROME = {
     material: 'Aapka material', lang: 'Language', notesPh: 'Chapter, notes ya summary paste karo. Kuch paragraphs kaafi hain, poora chapter bhi theek hai.',
     subjectPh: 'Subject (optional), jaise Biology ch.6', upload: 'PDF ya text file chuno', start: 'Viva shuru karo', sample: 'Sample dekho',
     record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', report: 'Report card dekho',
-    typedPh: 'Ya bolne ki jagah jawab type karo', reportCard: 'Report card', solid: 'Kya strong tha', shaky: 'Kya kamzor tha',
+    typedPh: 'Ya bolne ki jagah jawab type karo', heardLabel: 'Examiner theek yahi shabd jaanchega:',
+    heardStatus: 'Examiner ne yahi suna. Koi shabd galat pakda ho to theek karo, phir submit karo.',
+    heardFail: 'Abhi shabd nahi pakad paye. Submit karo, examiner recording khud sunega.',
+    heardEmpty: 'Koi shabd nahi pakda. Phir try karo ya jawab type karo.',
+    reportCard: 'Report card', solid: 'Kya strong tha', shaky: 'Kya kamzor tha',
     weakest: 'Sabse kamzor ideas', revise: 'Pehle yeh revise karo', byIdea: 'Idea ke hisaab se', again: 'Naya viva shuru karo', share: 'Yeh report card share karo',
     idea: 'Idea', answers: 'Jawab', score: 'Score', nothing: 'Abhi kuch nahi.',
     challengeTitle: 'Aapne pehle ulta kaha tha', challengeBody: 'Examiner aapse yeh clear karne ko keh raha hai.',
@@ -398,6 +410,8 @@ async function loadQuestion(force = false) {
   $('record').textContent = 'Record answer';
   $('transcriptInput').value = '';
   state.blob = null;
+  showHeard(false);
+  $('transcriptInput').value = '';
   banner('', 'banner2');
   renderProgress();
   setStatus('Writing your question…');
@@ -502,6 +516,22 @@ $('appealSend').onclick = async () => {
   }
 };
 
+// Ask the live app what Saaras heard, without marking anything yet.
+async function hearIt(blob) {
+  try {
+    const buf = await blob.arrayBuffer();
+    const r = await post('/api/v2/transcribe', { audioBase64: toBase64(new Uint8Array(buf)), mime: 'audio/webm' });
+    if (r && r.degraded) return null;
+    if (r && typeof r.transcript === 'string') return r.transcript.trim();
+    return null;
+  } catch { return null; }
+}
+
+function showHeard(on) {
+  const el = $('heardLabel');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
 $('record').onclick = async () => {
   if (state.recorder && state.recorder.state === 'recording') { state.recorder.stop(); return; }
   try {
@@ -516,7 +546,23 @@ $('record').onclick = async () => {
       stream.getTracks().forEach((t) => t.stop());
       state.blob = new Blob(state.chunks, { type: 'audio/webm' });
       $('record').textContent = 'Record answer';
-      setStatus('Answer recorded (' + Math.round(state.blob.size / 1024) + ' KB). Submit it.');
+      const c = CHROME[state.language] || CHROME.en;
+      setStatus('Answer recorded (' + Math.round(state.blob.size / 1024) + ' KB). Working out what you said…');
+      // The examiner writes down what it heard before it marks. A misheard word is the
+      // student's to fix, not a mark they have to appeal afterwards.
+      hearIt(state.blob).then((text) => {
+        if (text) {
+          $('transcriptInput').value = text;
+          showHeard(true);
+          setStatus(c.heardStatus);
+        } else if (text === '') {
+          showHeard(false);
+          setStatus(c.heardEmpty);
+        } else {
+          showHeard(false);
+          setStatus(c.heardFail);
+        }
+      });
     };
     rec.start();
     $('record').textContent = 'Stop recording';
@@ -594,7 +640,8 @@ $('submit').onclick = async () => {
   $('record').disabled = true;
   try {
     let audioBase64 = null;
-    if (state.blob) {
+    // If the box holds words, those are what the examiner marks: the recording is not sent again.
+    if (state.blob && !typed) {
       const buf = await state.blob.arrayBuffer();
       audioBase64 = toBase64(new Uint8Array(buf));
     }

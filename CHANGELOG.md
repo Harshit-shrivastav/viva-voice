@@ -2,6 +2,14 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-26, afternoon (cycle 6): the student sees what the examiner heard
+
+- **A recorded answer is written down first, and the student can correct it before it is marked.** After you stop recording, the app shows "The examiner will mark exactly this:" with the transcript in an editable box. A word Saaras misheard can be fixed before the mark exists, instead of being marked against something you did not say and then appealed afterwards.
+- Same Sarvam calls as before, just moved earlier: the speech-to-text now happens on its own `/api/v2/transcribe` request, so the credits cost of an answer is unchanged. If the transcription fails, the recording still goes to the examiner as before, and the page says so.
+- If the box holds words, those words are what gets marked and the recording is not sent again.
+- Proven live with a real recorded answer in the browser: the transcript appeared in the box, was edited, and the mark came back quoting the corrected sentence ("You said: A plant kept in darkness stops making sugar because photosynthesis needs light energy...").
+- An appeal sent with an unknown session or turn index now returns 400 with the reason instead of a 500.
+
 ## 2026-12-26, midday
 
 - **A viva can be reopened from a link.** `?session=<id>` puts the page straight back into that viva and asks the next question, which also means a reload or a dropped connection no longer loses your place. The question counter and the bar now reflect the answers already given instead of resetting to question one.
