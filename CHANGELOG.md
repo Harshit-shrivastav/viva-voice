@@ -2,6 +2,14 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-26, night (cycle 7): the follow-up can be answered
+
+- **The follow-up the mark ends on is now a question you can answer.** After a marked answer the result panel shows "Answer the follow-up" next to Next question. Pressing it puts that exact follow-up on the screen as the next question, same topic and same passage, so the examiner presses on the gap it just named instead of the student reading the question and moving on.
+- The report card labels the answer it produced: "Q2 · follow-up on Q1 · ATP yield difference", so the record shows the examiner pressed and what came back.
+- Proven live: a marked answer offered "What prevents the Calvin cycle from running in darkness?", the button asked exactly that, and the card carried the follow-up label on Q2.
+- A follow-up can only be taken once per mark, and only while the viva still has questions left, so it cannot push a viva past its question count.
+- Small fixes in the same pass: the quote on a marked point no longer uses an em dash ("you said: ..." in brackets instead), an unmarked score reads "not marked" instead of a bare dash, and an appeal with an unknown session or turn index returns 400 instead of 500.
+
 ## 2026-12-26, afternoon (cycle 6): the student sees what the examiner heard
 
 - **A recorded answer is written down first, and the student can correct it before it is marked.** After you stop recording, the app shows "The examiner will mark exactly this:" with the transcript in an editable box. A word Saaras misheard can be fixed before the mark exists, instead of being marked against something you did not say and then appealed afterwards.

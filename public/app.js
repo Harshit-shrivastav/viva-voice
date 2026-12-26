@@ -119,7 +119,7 @@ const CHROME = {
     progress: 'Your progress', losing: 'Where you keep losing marks', past: 'Past vivas', cont: 'Continue where I left off',
     material: 'Your material', lang: 'Language', notesPh: 'Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine.',
     subjectPh: 'Subject (optional), for example Biology ch.6', upload: 'Upload a PDF or text file', start: 'Start the viva', sample: 'Try a sample',
-    record: 'Record answer', submit: 'Submit answer', next: 'Next question', report: 'See your report card',
+    record: 'Record answer', submit: 'Submit answer', next: 'Next question', press: 'Answer the follow-up', report: 'See your report card',
     typedPh: 'Or type your answer instead of speaking', heardLabel: 'The examiner will mark exactly this:',
     heardStatus: 'That is what the examiner heard. Fix any word it got wrong, then submit.',
     heardFail: 'Could not catch the words just now. Submit and the examiner will listen to the recording itself.',
@@ -137,7 +137,7 @@ const CHROME = {
     progress: 'आपकी प्रगति', losing: 'जहाँ बार बार नंबर कटते हैं', past: 'पिछली परीक्षाएँ', cont: 'जहाँ छोड़ा था वहीं से शुरू करें',
     material: 'आपकी सामग्री', lang: 'भाषा', notesPh: 'अध्याय, नोट्स या सारांश पेस्ट करें। कुछ पैराग्राफ काफी हैं, पूरा अध्याय भी ठीक है।',
     subjectPh: 'विषय (वैकल्पिक), जैसे जीव विज्ञान अध्याय 6', upload: 'PDF या टेक्स्ट फ़ाइल चुनें', start: 'परीक्षा शुरू करें', sample: 'नमूना देखें',
-    record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', report: 'रिपोर्ट कार्ड देखें',
+    record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', press: 'फ़ॉलो-अप का जवाब दें', report: 'रिपोर्ट कार्ड देखें',
     typedPh: 'या बोलने की जगह जवाब टाइप करें', heardLabel: 'परीक्षक ठीक यही शब्द जाँचेगा:',
     heardStatus: 'परीक्षक ने यही सुना। कोई शब्द गलत पकड़ा हो तो ठीक करें, फिर जमा करें।',
     heardFail: 'अभी शब्द नहीं पकड़ पाए। जमा करें, परीक्षक रिकॉर्डिंग खुद सुनेगा।',
@@ -155,7 +155,7 @@ const CHROME = {
     progress: 'Aapki progress', losing: 'Jahan baar baar marks kat rahe hain', past: 'Pichhli vivas', cont: 'Jahan chhoda tha wahan se shuru karo',
     material: 'Aapka material', lang: 'Language', notesPh: 'Chapter, notes ya summary paste karo. Kuch paragraphs kaafi hain, poora chapter bhi theek hai.',
     subjectPh: 'Subject (optional), jaise Biology ch.6', upload: 'PDF ya text file chuno', start: 'Viva shuru karo', sample: 'Sample dekho',
-    record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', report: 'Report card dekho',
+    record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', press: 'Follow-up ka jawab do', report: 'Report card dekho',
     typedPh: 'Ya bolne ki jagah jawab type karo', heardLabel: 'Examiner theek yahi shabd jaanchega:',
     heardStatus: 'Examiner ne yahi suna. Koi shabd galat pakda ho to theek karo, phir submit karo.',
     heardFail: 'Abhi shabd nahi pakad paye. Submit karo, examiner recording khud sunega.',
@@ -395,7 +395,7 @@ function renderProgress() {
   $('bar').style.width = Math.round((state.answered / state.total) * 100) + '%';
 }
 
-async function loadQuestion(force = false) {
+async function loadQuestion(force = false, useFollowUp = false) {
   if (state.busy && !force) return;
   state.busy = true;
   state.resultShown = false;
@@ -404,6 +404,7 @@ async function loadQuestion(force = false) {
   if ($('challengeNote')) $('challengeNote').classList.add('hidden');
   $('record').classList.remove('hidden');
   $('submit').classList.remove('hidden');
+  if ($('press')) $('press').classList.add('hidden');
   $('transcriptInput').classList.remove('hidden');
   $('submit').disabled = true;
   $('record').disabled = false;
@@ -416,7 +417,7 @@ async function loadQuestion(force = false) {
   renderProgress();
   setStatus('Writing your question…');
   try {
-    const data = await post('/api/v2/next', { sessionId: state.sessionId });
+    const data = await post('/api/v2/next', { sessionId: state.sessionId, useFollowUp: Boolean(useFollowUp) });
     if (data.done) { await showReport(true); return; }
     if (!data.question) {
       noteDegraded(data.degraded);
@@ -460,6 +461,11 @@ async function loadQuestion(force = false) {
   }
 }
 
+$('press').onclick = () => {
+  if (state.busy) return;
+  loadQuestion(true, true);
+};
+
 $('appealBtn').onclick = () => {
   $('appealForm').classList.remove('hidden');
   $('appealText').focus();
@@ -491,7 +497,7 @@ $('appealSend').onclick = async () => {
           if (g.evidence) {
             const q = document.createElement('span');
             q.className = 'muted';
-            q.textContent = ' — you said: "' + g.evidence + '"';
+            q.textContent = ' (you said: "' + g.evidence + '")';
             li.appendChild(q);
           }
           got.appendChild(li);
@@ -604,7 +610,7 @@ function renderResult(d) {
     if (g.evidence) {
       const q = document.createElement('span');
       q.className = 'quote';
-      q.textContent = ' — you said: "' + g.evidence + '"';
+      q.textContent = ' (you said: "' + g.evidence + '")';
       li.appendChild(q);
     }
     got.appendChild(li);
@@ -681,6 +687,7 @@ $('submit').onclick = async () => {
     setStatus('');
     if (!playAudio(data.audio)) speakLocal(data.feedback);
     $('next').classList.remove('hidden');
+    if ($('press')) $('press').classList.toggle('hidden', !data.followUp || state.answered >= state.total);
     $('next').textContent = state.answered >= state.total ? 'See your report card' : 'Next question';
   } catch (e) {
     setStatus('That did not go through: ' + e.message);
@@ -755,7 +762,7 @@ async function showReport(force = false) {
     loadHistory();
     if (r.degraded) banner('The report summary could not be written just now, but the scores below are from your own answers.', 'banner2');
   } catch (e) {
-    $('reportScore').textContent = '—';
+    $('reportScore').textContent = 'not marked';
     $('reportSummary').textContent = 'Could not write the report card: ' + e.message;
   } finally {
     state.busy = false;

@@ -112,7 +112,7 @@ export const app = http.createServer(async (req, res) => {
         return send(res, 200, { sessionId: session.id, passages: session.passages.length, total: session.questionCount });
       }
       if (url.pathname === '/api/v2/next') {
-        return send(res, 200, await viva.nextQuestion(body.sessionId));
+        return send(res, 200, await viva.nextQuestion(body.sessionId, { useFollowUp: Boolean(body.useFollowUp) }));
       }
       if (url.pathname === '/api/v2/transcribe') {
         // The examiner writes down what it heard before it marks, so the student can fix a misheard word.
