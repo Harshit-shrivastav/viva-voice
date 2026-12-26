@@ -477,7 +477,7 @@ $('appealSend').onclick = async () => {
         }
       }
     } else {
-      out.textContent = c.appealHeard + ' ' + c.appealHold + ' at ' + r.oldScore + '/100. ' + (r.reason || '') + (r.quote ? ' The passage says: "' + r.quote + '"' : '');
+      out.textContent = c.appealHeard + ' ' + c.appealHold + ' at ' + r.oldScore + '/100. ' + (r.reason || '') + (r.quote ? ' The examiner points at: "' + r.quote + '"' : '');
     }
     $('appealForm').classList.add('hidden');
     $('appealBtn').classList.add('hidden');

@@ -2,6 +2,10 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-26, late morning
+
+- The refused-appeal line now says "The examiner points at: ..." instead of "The passage says: ...", because the quote can be the student's own sentence as well as a passage line, and labelling one as the other was wrong.
+
 ## 2026-12-26, morning
 
 - `.gitignore` now covers `data/`, where reports and stored study material live, so running the app from a checkout can never commit a student's answers or notes.
