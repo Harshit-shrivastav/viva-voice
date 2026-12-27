@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-27, afternoon (cycle 9): the report card shows what the student said
+
+- **Each question on the report card now carries the answer it was marked against**, in a highlighted "You said: ..." block under the question. Before this the card showed the question, the missing points and the feedback, but never the student's own words, so anyone reading the card, the student later or a judge, could not see what the mark was actually about.
+- The in-app report card has the same record: a new "Every question" section lists each question with what the student said and the mark, so the page a student lands on after a viva is a record of the viva and not just a score.
+- Proven live: a real session's card at /r/023e103f-fbd9-481f-a46f-019f7a0d5c3c shows "You said: Chlorophyll absorbs red and blue light and reflects green light, which is why the leaf looks green." under the question it scored 0 for.
+- The in-app weakest-ideas line now separates ideas the same way the card does instead of a comma run-on.
+
 ## 2026-12-27, midday (cycle 8): the report card reads properly
 
 - **Weakest ideas are now the ideas the viva actually tested**, lowest mark first, one per line, instead of a comma-joined run-on from the report call. A card that used to say "anaerobic respiration chloroplast light, aerobic respiration water molecules" now says "anaerobic respiration products" on its own line.

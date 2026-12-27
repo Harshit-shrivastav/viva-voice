@@ -119,7 +119,7 @@ const CHROME = {
     progress: 'Your progress', losing: 'Where you keep losing marks', past: 'Past vivas', cont: 'Continue where I left off',
     material: 'Your material', lang: 'Language', notesPh: 'Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine.',
     subjectPh: 'Subject (optional), for example Biology ch.6', upload: 'Upload a PDF or text file', start: 'Start the viva', sample: 'Try a sample',
-    record: 'Record answer', submit: 'Submit answer', next: 'Next question', press: 'Answer the follow-up', report: 'See your report card',
+    record: 'Record answer', submit: 'Submit answer', next: 'Next question', press: 'Answer the follow-up', report: 'See your report card', everyQuestion: 'Every question', youSaid: 'You said',
     typedPh: 'Or type your answer instead of speaking', heardLabel: 'The examiner will mark exactly this:',
     heardStatus: 'That is what the examiner heard. Fix any word it got wrong, then submit.',
     heardFail: 'Could not catch the words just now. Submit and the examiner will listen to the recording itself.',
@@ -137,7 +137,7 @@ const CHROME = {
     progress: 'आपकी प्रगति', losing: 'जहाँ बार बार नंबर कटते हैं', past: 'पिछली परीक्षाएँ', cont: 'जहाँ छोड़ा था वहीं से शुरू करें',
     material: 'आपकी सामग्री', lang: 'भाषा', notesPh: 'अध्याय, नोट्स या सारांश पेस्ट करें। कुछ पैराग्राफ काफी हैं, पूरा अध्याय भी ठीक है।',
     subjectPh: 'विषय (वैकल्पिक), जैसे जीव विज्ञान अध्याय 6', upload: 'PDF या टेक्स्ट फ़ाइल चुनें', start: 'परीक्षा शुरू करें', sample: 'नमूना देखें',
-    record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', press: 'फ़ॉलो-अप का जवाब दें', report: 'रिपोर्ट कार्ड देखें',
+    record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', press: 'फ़ॉलो-अप का जवाब दें', report: 'रिपोर्ट कार्ड देखें', everyQuestion: 'हर सवाल', youSaid: 'आपने कहा',
     typedPh: 'या बोलने की जगह जवाब टाइप करें', heardLabel: 'परीक्षक ठीक यही शब्द जाँचेगा:',
     heardStatus: 'परीक्षक ने यही सुना। कोई शब्द गलत पकड़ा हो तो ठीक करें, फिर जमा करें।',
     heardFail: 'अभी शब्द नहीं पकड़ पाए। जमा करें, परीक्षक रिकॉर्डिंग खुद सुनेगा।',
@@ -155,7 +155,7 @@ const CHROME = {
     progress: 'Aapki progress', losing: 'Jahan baar baar marks kat rahe hain', past: 'Pichhli vivas', cont: 'Jahan chhoda tha wahan se shuru karo',
     material: 'Aapka material', lang: 'Language', notesPh: 'Chapter, notes ya summary paste karo. Kuch paragraphs kaafi hain, poora chapter bhi theek hai.',
     subjectPh: 'Subject (optional), jaise Biology ch.6', upload: 'PDF ya text file chuno', start: 'Viva shuru karo', sample: 'Sample dekho',
-    record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', press: 'Follow-up ka jawab do', report: 'Report card dekho',
+    record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', press: 'Follow-up ka jawab do', report: 'Report card dekho', everyQuestion: 'Har sawaal', youSaid: 'Aapne kaha',
     typedPh: 'Ya bolne ki jagah jawab type karo', heardLabel: 'Examiner theek yahi shabd jaanchega:',
     heardStatus: 'Examiner ne yahi suna. Koi shabd galat pakda ho to theek karo, phir submit karo.',
     heardFail: 'Abhi shabd nahi pakad paye. Submit karo, examiner recording khud sunega.',
@@ -735,7 +735,7 @@ async function showReport(force = false) {
     $('reportSummary').textContent = r.summary || '';
     fillList('solidList', r.solid, 'Nothing stood out as solid yet.');
     fillList('shakyList', r.shaky, 'Nothing flagged as shaky.');
-    $('weakest').textContent = (r.weakest || []).join(', ') || 'Not enough answers to tell.';
+    $('weakest').textContent = (r.weakest || []).join(' · ') || 'Not enough answers to tell.';
     $('reviseFirst').textContent = r.reviseFirst || 'Answer a few more questions to get a recommendation.';
     const rows = $('topicRows');
     rows.innerHTML = '';
@@ -746,6 +746,31 @@ async function showReport(force = false) {
       tr.children[1].textContent = t.attempts;
       tr.children[2].textContent = t.score;
       rows.appendChild(tr);
+    }
+    const turnsBox = $('reportTurns');
+    if (turnsBox) {
+      const c = CHROME[state.language] || CHROME.en;
+      turnsBox.innerHTML = '';
+      for (const t of (r.turns || [])) {
+        const card = document.createElement('div');
+        card.style.cssText = 'border-top:1px solid var(--line);padding:10px 0';
+        const head = document.createElement('div');
+        head.className = 'muted';
+        head.textContent = 'Q' + t.index + (t.followUpTo ? ' · follow-up on Q' + t.followUpTo : '') + ' · ' + (t.topic || '') + ' · ' + (t.score == null ? 'not marked' : t.score + '/100');
+        const q = document.createElement('div');
+        q.style.marginTop = '4px';
+        q.textContent = t.question || '';
+        card.appendChild(head);
+        card.appendChild(q);
+        if (t.transcript) {
+          const said = document.createElement('div');
+          said.className = 'muted';
+          said.style.cssText = 'margin-top:6px;border-left:3px solid var(--line);padding-left:10px';
+          said.textContent = c.youSaid + ': ' + t.transcript;
+          card.appendChild(said);
+        }
+        turnsBox.appendChild(card);
+      }
     }
     const box = $('shareBox');
     if (r.shareUrl) {
