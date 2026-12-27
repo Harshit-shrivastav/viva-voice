@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-27, midday (cycle 8): the report card reads properly
+
+- **Weakest ideas are now the ideas the viva actually tested**, lowest mark first, one per line, instead of a comma-joined run-on from the report call. A card that used to say "anaerobic respiration chloroplast light, aerobic respiration water molecules" now says "anaerobic respiration products" on its own line.
+- A card with no subject given no longer says "Untitled subject": it names the viva, for example "Viva on anaerobic respiration products".
+- Report card times are shown in IST. The server runs in UTC, so every card was stamped five and a half hours behind his clock.
+- Proven on the live site: a fresh one-answer viva produced a card reading "Viva on anaerobic respiration products · 27 Dec 2026, 11:57 am" with a single, clean weakest idea, and the older stored card picked up the new layout without being re-marked.
+
 ## 2026-12-26, night (cycle 7): the follow-up can be answered
 
 - **The follow-up the mark ends on is now a question you can answer.** After a marked answer the result panel shows "Answer the follow-up" next to Next question. Pressing it puts that exact follow-up on the screen as the next question, same topic and same passage, so the examiner presses on the gap it just named instead of the student reading the question and moving on.
