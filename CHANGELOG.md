@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-27, night (cycle 10): a finished viva is one click from the front page
+
+- **"See a finished viva" on the landing page** opens a real, complete report card at /r/sample-viva, so a visitor who has never run a viva can see the whole thing in one click instead of pasting notes and answering questions first. That card carries every part of the flow: four marked answers, a refused appeal record, the "You said" block on each question, the weakest ideas and what to revise.
+- **The contradiction catch now shows on the card.** A turn that came from the examiner catching the student contradicting themselves carries an amber note with both quotes: "The examiner caught a contradiction here. Earlier: ... Now: ...". Before this the catch was only visible live during the viva, so the one thing no other tutor does was invisible in the artifact people share.
+- The catch is recorded whichever way it arrives, the dedicated check before a new question or the question prompt noticing it.
+- Proven live: /r/sample-viva returns 200 and shows the caught-contradiction note on Q4 with the student's two answers quoted, and the landing page link is visible and points at it.
+
 ## 2026-12-27, afternoon (cycle 9): the report card shows what the student said
 
 - **Each question on the report card now carries the answer it was marked against**, in a highlighted "You said: ..." block under the question. Before this the card showed the question, the missing points and the feedback, but never the student's own words, so anyone reading the card, the student later or a judge, could not see what the mark was actually about.
