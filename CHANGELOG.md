@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-28, afternoon (cycle 12): the phone
+
+- **The phone layout is now the first thing built for, not an afterthought.** Judges open links on a phone. Under 520 pixels wide the header shrinks, the cards tighten, the question sits at 19 pixels, and the buttons pair up two to a row with full width tap targets instead of squeezing onto one line.
+- **Record answer is the main control on a phone.** It runs the full width of the card at 50 pixels tall, and while recording it turns red and counts up on the button itself, "Stop recording 0:04", instead of leaving the only sign of recording in small grey text below the input. The status line keeps the same clock and the tap again to stop hint.
+- **The mark is brought into view.** On a short screen the result could render below the fold after Submit, so the page now scrolls to it when it would not be visible, which is what a student reads after answering.
+- Proven on the live site at a 390 by 844 phone viewport: the record button measures 342 by 50, turns rgb(179,38,30) and reads "Stop recording 0:04" while recording, the transcript still appears before marking, and after Submit the mark is on screen with the score visible.
+
 ## 2026-12-28, morning (cycle 11): hear the question again
 
 - **"Hear it again" sits with the answer buttons.** A viva is heard once, so a student who missed a word had to reload the page and lose their place to hear the question a second time. The question is now kept for the session and a button repeats it, in whatever language it was asked.

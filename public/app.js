@@ -119,7 +119,7 @@ const CHROME = {
     progress: 'Your progress', losing: 'Where you keep losing marks', past: 'Past vivas', cont: 'Continue where I left off',
     material: 'Your material', lang: 'Language', notesPh: 'Paste a chapter, lecture notes or a summary. A few paragraphs is enough; a whole chapter is fine.',
     subjectPh: 'Subject (optional), for example Biology ch.6', upload: 'Upload a PDF or text file', start: 'Start the viva', sample: 'Try a sample', sampleCard: 'See a finished viva',
-    record: 'Record answer', submit: 'Submit answer', next: 'Next question', press: 'Answer the follow-up', replay: 'Hear it again', report: 'See your report card', everyQuestion: 'Every question', youSaid: 'You said',
+    record: 'Record answer', stopRec: 'Stop recording', submit: 'Submit answer', next: 'Next question', press: 'Answer the follow-up', replay: 'Hear it again', report: 'See your report card', everyQuestion: 'Every question', youSaid: 'You said',
     typedPh: 'Or type your answer instead of speaking', heardLabel: 'The examiner will mark exactly this:',
     heardStatus: 'That is what the examiner heard. Fix any word it got wrong, then submit.',
     heardFail: 'Could not catch the words just now. Submit and the examiner will listen to the recording itself.',
@@ -137,7 +137,7 @@ const CHROME = {
     progress: 'आपकी प्रगति', losing: 'जहाँ बार बार नंबर कटते हैं', past: 'पिछली परीक्षाएँ', cont: 'जहाँ छोड़ा था वहीं से शुरू करें',
     material: 'आपकी सामग्री', lang: 'भाषा', notesPh: 'अध्याय, नोट्स या सारांश पेस्ट करें। कुछ पैराग्राफ काफी हैं, पूरा अध्याय भी ठीक है।',
     subjectPh: 'विषय (वैकल्पिक), जैसे जीव विज्ञान अध्याय 6', upload: 'PDF या टेक्स्ट फ़ाइल चुनें', start: 'परीक्षा शुरू करें', sample: 'नमूना देखें', sampleCard: 'पूरी परीक्षा देखें',
-    record: 'जवाब रिकॉर्ड करें', submit: 'जवाब जमा करें', next: 'अगला सवाल', press: 'फ़ॉलो-अप का जवाब दें', replay: 'फिर से सुनें', report: 'रिपोर्ट कार्ड देखें', everyQuestion: 'हर सवाल', youSaid: 'आपने कहा',
+    record: 'जवाब रिकॉर्ड करें', stopRec: 'रिकॉर्डिंग रोकें', submit: 'जवाब जमा करें', next: 'अगला सवाल', press: 'फ़ॉलो-अप का जवाब दें', replay: 'फिर से सुनें', report: 'रिपोर्ट कार्ड देखें', everyQuestion: 'हर सवाल', youSaid: 'आपने कहा',
     typedPh: 'या बोलने की जगह जवाब टाइप करें', heardLabel: 'परीक्षक ठीक यही शब्द जाँचेगा:',
     heardStatus: 'परीक्षक ने यही सुना। कोई शब्द गलत पकड़ा हो तो ठीक करें, फिर जमा करें।',
     heardFail: 'अभी शब्द नहीं पकड़ पाए। जमा करें, परीक्षक रिकॉर्डिंग खुद सुनेगा।',
@@ -155,7 +155,7 @@ const CHROME = {
     progress: 'Aapki progress', losing: 'Jahan baar baar marks kat rahe hain', past: 'Pichhli vivas', cont: 'Jahan chhoda tha wahan se shuru karo',
     material: 'Aapka material', lang: 'Language', notesPh: 'Chapter, notes ya summary paste karo. Kuch paragraphs kaafi hain, poora chapter bhi theek hai.',
     subjectPh: 'Subject (optional), jaise Biology ch.6', upload: 'PDF ya text file chuno', start: 'Viva shuru karo', sample: 'Sample dekho', sampleCard: 'Poora viva dekho',
-    record: 'Jawab record karo', submit: 'Jawab submit karo', next: 'Agla sawaal', press: 'Follow-up ka jawab do', replay: 'Phir se suno', report: 'Report card dekho', everyQuestion: 'Har sawaal', youSaid: 'Aapne kaha',
+    record: 'Jawab record karo', stopRec: 'Recording roko', submit: 'Jawab submit karo', next: 'Agla sawaal', press: 'Follow-up ka jawab do', replay: 'Phir se suno', report: 'Report card dekho', everyQuestion: 'Har sawaal', youSaid: 'Aapne kaha',
     typedPh: 'Ya bolne ki jagah jawab type karo', heardLabel: 'Examiner theek yahi shabd jaanchega:',
     heardStatus: 'Examiner ne yahi suna. Koi shabd galat pakda ho to theek karo, phir submit karo.',
     heardFail: 'Abhi shabd nahi pakad paye. Submit karo, examiner recording khud sunega.',
@@ -565,6 +565,7 @@ $('record').onclick = async () => {
       stream.getTracks().forEach((t) => t.stop());
       state.blob = new Blob(state.chunks, { type: 'audio/webm' });
       $('record').textContent = 'Record answer';
+      $('record').classList.remove('recording');
       const c = CHROME[state.language] || CHROME.en;
       setStatus('Answer recorded (' + Math.round(state.blob.size / 1024) + ' KB). Working out what you said…');
       // The examiner writes down what it heard before it marks. A misheard word is the
@@ -586,9 +587,13 @@ $('record').onclick = async () => {
     rec.start();
     $('record').textContent = 'Stop recording';
     const startedAt = Date.now();
+    $('record').classList.add('recording');
     const tick = () => {
       const secs = Math.floor((Date.now() - startedAt) / 1000);
-      setStatus('Recording… ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' (tap again to stop)');
+      const clock = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+      const c = CHROME[state.language] || CHROME.en;
+      $('record').textContent = (c.stopRec || 'Stop recording') + ' ' + clock;
+      setStatus('Recording… ' + clock + ' (tap again to stop)');
     };
     tick();
     state.tick = setInterval(tick, 500);
@@ -703,6 +708,10 @@ $('submit').onclick = async () => {
     if ($('replayFb')) $('replayFb').classList.toggle('hidden', !data.feedback);
     if (!playAudio(data.audio)) speakLocal(data.feedback);
     $('next').classList.remove('hidden');
+    const rr = $('result').getBoundingClientRect();
+    if (rr.top > window.innerHeight * 0.55 || rr.bottom > window.innerHeight + 40) {
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     if ($('press')) $('press').classList.toggle('hidden', !data.followUp || state.answered >= state.total);
     $('next').textContent = state.answered >= state.total ? 'See your report card' : 'Next question';
   } catch (e) {
