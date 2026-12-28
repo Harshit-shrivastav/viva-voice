@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-28, morning (cycle 11): hear the question again
+
+- **"Hear it again" sits with the answer buttons.** A viva is heard once, so a student who missed a word had to reload the page and lose their place to hear the question a second time. The question is now kept for the session and a button repeats it, in whatever language it was asked.
+- The mark's spoken feedback has the same button under it, so a student can replay what the examiner said about their answer.
+- If the audio call failed and the page fell back to the browser's own voice, the button repeats that too.
+- Proven live: on a real session the button appears with the question, clicking it starts the audio again, and the same button appears under the mark once the answer is marked.
+
 ## 2026-12-27, night (cycle 10): a finished viva is one click from the front page
 
 - **"See a finished viva" on the landing page** opens a real, complete report card at /r/sample-viva, so a visitor who has never run a viva can see the whole thing in one click instead of pasting notes and answering questions first. That card carries every part of the flow: four marked answers, a refused appeal record, the "You said" block on each question, the weakest ideas and what to revise.
