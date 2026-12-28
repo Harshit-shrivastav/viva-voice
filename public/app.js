@@ -510,7 +510,7 @@ $('appealSend').onclick = async () => {
           if (g.evidence) {
             const q = document.createElement('span');
             q.className = 'muted';
-            q.textContent = ' (you said: "' + g.evidence + '")';
+            q.textContent = ' (you said: ' + String(g.evidence).replace(/^[\s"']+|[\s"']+$/g, '') + ')';
             li.appendChild(q);
           }
           got.appendChild(li);
@@ -628,7 +628,7 @@ function renderResult(d) {
     if (g.evidence) {
       const q = document.createElement('span');
       q.className = 'quote';
-      q.textContent = ' (you said: "' + g.evidence + '")';
+      q.textContent = ' (you said: ' + String(g.evidence).replace(/^[\s"']+|[\s"']+$/g, '') + ')';
       li.appendChild(q);
     }
     got.appendChild(li);

@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-28 - cleaner student quotes on the marked screen
+
+The "you said" note under a missing point was wrapping the student's own
+sentence in a second pair of quotes, which read as punctuation noise when
+the sentence already carried quotes. The evidence text is now stripped of
+its wrapping quotes before it is shown.
+
 ## 2026-12-28, afternoon (cycle 12): the phone
 
 - **The phone layout is now the first thing built for, not an afterthought.** Judges open links on a phone. Under 520 pixels wide the header shrinks, the cards tighten, the question sits at 19 pixels, and the buttons pair up two to a row with full width tap targets instead of squeezing onto one line.
