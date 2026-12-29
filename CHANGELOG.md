@@ -2,6 +2,13 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-29 - no phantom "Missing: NONE" line
+
+The marking prompt lets the model answer a list with NONE. When it did, the
+marked screen showed a bullet reading "Missing: NONE". Those placeholder
+entries are now dropped before the mark is shown, so a clean answer shows a
+clean list.
+
 ## 2026-12-28 - cleaner student quotes on the marked screen
 
 The "you said" note under a missing point was wrapping the student's own
