@@ -24,6 +24,14 @@ Chat tutors grade typing. Understanding shows up when you have to explain out lo
 
 Three products in one loop: chat, speech to text, text to speech.
 
+## What makes it different
+
+- **The transcript is editable before it counts.** Speech to text runs as its own step, the student sees exactly what the examiner will mark, and can fix a misheard word before the mark is given. No mark is taken on a transcription the student never saw.
+- **Marks can be argued.** An appeal is judged against the same passage and the student's own sentence, and comes back as a revised score with a reason.
+- **Contradictions are caught against the student's own words.** When two answers disagree, the report card shows both quotes instead of averaging them into one number.
+- **A viva survives a closed tab.** Sessions live on the server and every viva has a link, so a student can resume on the same question or share a finished card at `/r/<id>`.
+- **Hindi and Hinglish work end to end.** The language switch covers the questions, the recognition and the feedback, and a Hinglish answer is marked on what it says, not the language it says it in.
+
 ## Run it
 
 ```bash
