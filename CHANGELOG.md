@@ -2,6 +2,14 @@
 
 What changed on the live site, newest first. Every entry was deployed to https://viva.iamharshit.serv00.net and checked with a real request.
 
+## 2026-12-29 - hear your own answer next to the mark
+
+The marked screen now has a "Hear your answer" button beside the examiner's
+feedback replay, so a student can hear what they actually said while reading
+the words the examiner marked. It plays the recording kept in the page, so it
+costs nothing and works offline. Hidden for typed answers, which have no
+recording.
+
 ## 2026-12-29 - no phantom "Missing: NONE" line
 
 The marking prompt lets the model answer a list with NONE. When it did, the
